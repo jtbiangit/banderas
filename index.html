@@ -1,0 +1,2007 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Banderas del Mundo</title>
+<meta name="claude:search" content="Juego para aprender las banderas, los países, los mapas y las capitales del mundo, con 248 banderas de países y territorios. Se responde con alternativas, marcando en un mapa mundial que se puede mover y acercar, escribiendo o adivinando un país secreto por cercanía. Tiene vidas, récords, logros, estadísticas y tres idiomas. Parecido a un quiz o trivia de geografía.">
+<link rel="icon" type="image/png" href="icono.png">
+<style>
+  :root{--bg:#0f1b2d;--bg2:#1d3561;--card:#18294a;--card2:#21365f;--txt:#eef3fb;--mut:#9fb1cf;--ok:#2fbf71;--bad:#e5484d;--acc:#f5b941;--acc2:#4aa3ff;--on:#3a3420;--okbg:#1d4a35;--badbg:#4f2328;--shadow:rgba(0,0,0,.35)}
+  body.light{--bg:#e6ecf5;--bg2:#ffffff;--card:#ffffff;--card2:#e3eaf5;--txt:#14223b;--mut:#5b6c89;--on:#fff1cc;--okbg:#d5f3e2;--badbg:#fbdcdd;--shadow:rgba(20,34,59,.14)}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% 0,var(--bg2),var(--bg) 60%);color:var(--txt);font-family:"Segoe UI",system-ui,sans-serif;display:flex;justify-content:center}
+  .wrap{width:100%;max-width:760px;padding:20px 16px 40px}
+  .wrap:has(#hdr.hidden){padding-top:74px}
+  h1{margin:8px 0 4px;font-size:2rem;text-align:center;letter-spacing:.5px}
+  .sub{color:var(--mut);text-align:center;margin:0 0 22px}
+  .card{background:var(--card);border-radius:16px;padding:20px;box-shadow:0 8px 30px var(--shadow)}
+  .hidden{display:none!important}
+  .opt-group{margin-bottom:18px}
+  .opt-group h3{margin:0 0 8px;font-size:.95rem;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:.6px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{border:2px solid var(--card2);background:var(--card2);color:var(--txt);padding:9px 14px;border-radius:999px;cursor:pointer;font-size:.95rem}
+  .chip.on{border-color:var(--acc);background:var(--on)}
+  .btn{display:block;width:100%;padding:14px;border:0;border-radius:12px;background:var(--acc);color:#1a1300;font-size:1.1rem;font-weight:700;cursor:pointer;margin-top:10px}
+  .btn:hover{filter:brightness(1.07)}
+  .btn.sec{background:var(--card2);color:var(--txt)}
+  .best{color:var(--mut);text-align:center;margin-top:12px;font-size:.9rem;min-height:1em}
+  .hud{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:.95rem;color:var(--mut)}
+  .hud b{color:var(--txt)}
+  .timer{height:10px;background:var(--card2);border-radius:999px;overflow:hidden;margin-bottom:6px}
+  .timer>div{height:100%;background:var(--ok);width:100%;transition:width .1s linear}
+  .secs{text-align:right;font-size:.85rem;color:var(--mut);margin-bottom:12px}
+  .secs.low{color:var(--bad);font-weight:700}
+  .q{text-align:center;font-size:1.15rem;margin:4px 0 14px}
+  .flagbox{display:flex;justify-content:center;align-items:center;height:240px;margin-bottom:18px}
+  .flagbox img{max-height:230px;max-width:100%;border-radius:6px;box-shadow:0 4px 18px rgba(0,0,0,.5);background:#fff}
+  .target{font-size:1.8rem;font-weight:700;text-align:center;margin:10px 0 22px;color:var(--acc)}
+  .opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .opt{background:var(--card2);border:2px solid transparent;color:var(--txt);border-radius:12px;padding:14px 12px;font-size:1rem;cursor:pointer;text-align:left;display:flex;align-items:center;gap:10px;min-height:60px}
+  .opt:hover:not(.locked){border-color:var(--acc2)}
+  .opt .k{flex:none;width:26px;height:26px;border-radius:50%;background:rgba(127,127,127,.18);display:flex;align-items:center;justify-content:center;font-size:.8rem;color:var(--mut)}
+  .opt.flagopt{justify-content:center;padding:10px;min-height:130px;position:relative}
+  .opt.flagopt .k{position:absolute;top:8px;left:8px}
+  .opt.flagopt img{max-height:110px;max-width:100%;border-radius:4px;background:#fff}
+  .opt.ok{border-color:var(--ok);background:var(--okbg)}
+  .opt.bad{border-color:var(--bad);background:var(--badbg)}
+  .opt .lbl{display:block;font-size:.8rem;color:var(--mut);margin-top:4px}
+  .feedback{min-height:28px;text-align:center;margin:14px 0 4px;font-weight:600}
+  .feedback.ok{color:var(--ok)} .feedback.bad{color:var(--bad)}
+  .hint{text-align:center;color:var(--mut);font-size:.85rem;margin-top:8px}
+  .big{font-size:3rem;font-weight:800;text-align:center;color:var(--acc);margin:6px 0}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0 18px;text-align:center}
+  .stats div{background:var(--card2);border-radius:12px;padding:12px}
+  .stats b{display:block;font-size:1.4rem}
+  .stats span{color:var(--mut);font-size:.8rem}
+  .misses{max-height:320px;overflow:auto;margin-bottom:16px}
+  .miss{display:flex;align-items:center;gap:12px;padding:8px;border-bottom:1px solid var(--card2)}
+  .miss img{width:60px;border-radius:3px;background:#fff}
+  .miss small{color:var(--mut);display:block}
+  .row{display:flex;gap:10px}
+  .row .btn{flex:1}
+  .corner{position:fixed;top:14px;z-index:10;width:46px;height:46px;border-radius:50%;border:0;background:var(--card2);color:var(--txt);font-size:1.5rem;line-height:1;cursor:pointer;box-shadow:0 4px 14px var(--shadow);display:flex;align-items:center;justify-content:center}
+  .corner:hover{background:var(--acc);color:#1a1300}
+  .corner.left{left:14px} .corner.right{right:14px}
+  #pauseBtn{font-size:1rem;letter-spacing:-2px}
+  .overlay{position:fixed;inset:0;z-index:20;background:rgba(5,10,20,.6);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:16px}
+  .modal{width:100%;max-width:440px;max-height:calc(100vh - 32px);overflow:auto}
+  .modal h2{margin:0 0 16px;text-align:center}
+  .volrow{display:flex;align-items:center;gap:12px}
+  .volrow input{flex:1;accent-color:var(--acc)}
+  .volrow span{width:44px;text-align:right;color:var(--mut)}
+  .iconbtn{width:44px;height:44px;border-radius:50%;border:0;background:var(--card2);font-size:1.3rem;cursor:pointer}
+  select{width:100%;padding:11px 12px;border-radius:12px;border:2px solid var(--card2);background:var(--card2);color:var(--txt);font-size:1rem}
+  .list-head h2{margin:0 0 12px;text-align:center}
+  .search{width:100%;padding:11px 14px;border-radius:12px;border:2px solid var(--card2);background:var(--card2);color:var(--txt);font-size:1rem;margin-bottom:6px}
+  .search:focus{outline:none;border-color:var(--acc2)}
+  .lcount{color:var(--mut);font-size:.85rem;text-align:right;margin-bottom:6px}
+  .lrow{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:10px 8px;border:0;border-bottom:1px solid var(--card2);background:none;color:var(--txt);font-size:1rem;text-align:left;cursor:pointer;border-radius:8px}
+  .lrow:hover{background:var(--card2)}
+  .lrow small{display:block;color:var(--mut);font-size:.8rem}
+  .lrow img{flex:none;width:52px;height:auto;border-radius:3px;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+  .zoomov{flex-direction:column;cursor:pointer}
+  .zoombox{display:flex;flex-direction:column;align-items:center;gap:10px;max-width:92vw}
+  #zoomImg{max-width:88vw;max-height:70vh;border-radius:6px;background:#fff;box-shadow:0 10px 40px rgba(0,0,0,.6);cursor:default}
+  #zoomName{color:#d7e1f2;font-size:.9rem;cursor:default}
+  .lives{font-size:1rem;letter-spacing:1px;white-space:nowrap}
+  .lives .off{opacity:.25;filter:grayscale(1)}
+  .lives.hit{animation:shake .45s}
+  @keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+  .lost-title{text-align:center;color:var(--bad);font-size:2.2rem;margin:4px 0 0}
+  /* ---------- MODO MAPA ---------- */
+  :root{--sea:#0b1a30;--land:#3b5579;--landHi:#5d80b3;--landOff:#24344d;--border:#0b1a30;--neu:#2c3a50}
+  body.light{--sea:#cfe2f3;--land:#f4f1e6;--landHi:#ffe1a1;--landOff:#e4e7ec;--border:#8fa0b6;--neu:#dcdcdc}
+  body.mapmode .wrap{max-width:1400px;padding-bottom:12px}
+  body.mapmode .hint{margin-top:4px}
+  .mq{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;margin:0 0 10px;min-height:44px}
+  .mq .q{margin:0}
+  .mq .target{margin:0;font-size:1.6rem}
+  .mq img{height:64px;border-radius:4px;background:#fff;box-shadow:0 3px 12px rgba(0,0,0,.45)}
+  #mapBox{position:relative;height:max(300px,calc(100vh - 400px));border-radius:12px;overflow:hidden;background:var(--sea);user-select:none}
+  #mapSvg{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+  #mapSvg.drag{cursor:grabbing}
+  #mapSvg path,#mapSvg circle{stroke:var(--border);stroke-width:.7px;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+  #mapSvg .cty,#mapSvg .mk{fill:var(--land);cursor:pointer}
+  #mapSvg .mk{stroke:var(--txt);stroke-width:1px;fill-opacity:.85}
+  #mapSvg .neu{fill:var(--neu);pointer-events:none}
+  #mapSvg .off{fill:var(--landOff);pointer-events:none}
+  #mapSvg .mk.off{display:none}
+  #mapSvg:not(.drag) .cty:hover,#mapSvg:not(.drag) .mk:hover,#mapSvg .hov{fill:var(--landHi)}
+  #mapSvg .ok{fill:var(--ok)!important}
+  #mapSvg .bad{fill:var(--bad)!important}
+  #mapSvg .mk.ok,#mapSvg .mk.bad{stroke:#fff;stroke-width:2px;fill-opacity:1}
+  .mapctl{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px}
+  .mapctl button{width:38px;height:38px;border-radius:10px;border:0;background:var(--card2);color:var(--txt);font-size:1.3rem;cursor:pointer;box-shadow:0 2px 8px var(--shadow)}
+  .mapctl button:hover{background:var(--acc);color:#1a1300}
+  #mapTip{position:absolute;pointer-events:none;background:rgba(0,0,0,.78);color:#fff;padding:4px 9px;border-radius:6px;font-size:.85rem;white-space:nowrap;transform:translate(-50%,-140%)}
+  /* ---------- MENÚ, MODOS NUEVOS, ESTADÍSTICAS ---------- */
+  @media (min-width:700px){.startGrid{display:grid;grid-template-columns:1fr 1fr;gap:0 26px}.startGrid .wide{grid-column:1/-1}}
+  .btn:disabled{opacity:.45;cursor:default;filter:none}
+  .dayStreak{color:var(--acc);text-align:center;font-weight:600;margin:-14px 0 16px;min-height:1.2em}
+  .opts.six{grid-template-columns:repeat(3,1fr)}
+  .opt.capopt{justify-content:flex-start;font-size:1.05rem}
+  #qwrap2:empty{display:none}
+  #qwrap2{margin-top:10px}
+  body.mapmode #qwrap2 .opts{grid-template-columns:repeat(4,1fr)}
+  body.mapmode #qwrap2 .opts.six{grid-template-columns:repeat(6,1fr)}
+  body.mapmode #qwrap2 .opt{min-height:48px;padding:8px 10px}
+  body.mapmode #qwrap2 .opt.flagopt{min-height:78px}
+  body.mapmode #qwrap2 .opt.flagopt img{max-height:58px}
+  body.mapopts #mapBox{height:max(260px,calc(100vh - 520px))}
+  #mapSvg .ask{fill:var(--acc)!important}
+  #mapSvg .mk.ask{stroke:#fff;stroke-width:2px;fill-opacity:1}
+  #mapSvg .found{fill:var(--ok)!important}
+  #mapSvg .miss{fill:var(--bad)!important}
+  #mapSvg .lvG{fill:#2fbf71!important} #mapSvg .lvY{fill:#f5b941!important} #mapSvg .lvR{fill:#e5484d!important}
+  .silbox{display:flex;justify-content:center;margin:0 0 16px}
+  .sil{width:100%;max-width:420px;height:230px}
+  .sil path{fill:var(--acc2);stroke:none}
+  .askrow{display:flex;gap:10px;align-items:flex-start;justify-content:center;flex-wrap:wrap;margin:0 0 10px}
+  .askbox{position:relative;flex:1;min-width:220px;max-width:460px}
+  .askbox input{margin:0;font-size:1.1rem}
+  .askbox input:disabled{opacity:.6}
+  .sugg{position:absolute;left:0;right:0;top:100%;z-index:5;background:var(--card);border:2px solid var(--card2);border-radius:12px;margin-top:4px;overflow-x:hidden;overflow-y:auto;max-height:min(300px,45vh);overscroll-behavior:contain;touch-action:pan-y;box-shadow:0 8px 24px var(--shadow)}
+  @media (pointer:coarse){.sugg div{padding:12px 14px}}
+  .sugg div{padding:9px 14px;cursor:pointer}
+  .sugg div.on,.sugg div:hover{background:var(--card2)}
+  .smallbtn{width:auto;display:inline-block;margin:0;padding:11px 16px;font-size:.95rem}
+  .shake{animation:shake .4s}
+  .counter{font-size:1.1rem;font-weight:700;color:var(--acc);white-space:nowrap;padding-top:10px}
+  .guesses{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+  .guess{display:flex;align-items:center;gap:6px;background:var(--card2);border-radius:999px;padding:5px 12px 5px 6px;font-size:.9rem}
+  .guess i{width:16px;height:16px;border-radius:50%;display:inline-block;border:1px solid rgba(0,0,0,.3)}
+  .guess small{color:var(--mut)}
+  .guess{cursor:pointer;border:2px solid transparent}
+  .guess:hover{border-color:var(--acc2)}
+  .guess img.gflag{height:16px;border-radius:2px;box-shadow:0 1px 3px rgba(0,0,0,.4)}
+  .guess.flash{animation:gflash .9s}
+  @keyframes gflash{0%,60%{border-color:var(--acc);background:var(--on)}}
+  .toastbox{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:60;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
+  .toast{background:var(--acc);color:#1a1300;font-weight:700;padding:10px 18px;border-radius:12px;box-shadow:0 8px 24px var(--shadow);animation:toastIn .35s ease-out}
+  .toast small{display:block;font-weight:500}
+  @keyframes toastIn{from{transform:translateY(-30px);opacity:0}to{transform:none;opacity:1}}
+  .statnums{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0;text-align:center}
+  .statnums div{background:var(--card2);border-radius:12px;padding:10px}
+  .statnums b{display:block;font-size:1.35rem}
+  .statnums span{color:var(--mut);font-size:.8rem}
+  #statsMapSlot #mapBox{height:min(52vh,440px)}
+  .legend{color:var(--mut);font-size:.82rem;text-align:center;margin:6px 0 14px}
+  .achgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-bottom:14px}
+  .ach{background:var(--card2);border-radius:12px;padding:10px;text-align:center;font-size:.82rem}
+  .ach .ic{font-size:1.8rem;display:block}
+  .ach b{display:block;margin:2px 0}
+  .ach small{color:var(--mut)}
+  .ach.locked{opacity:.4;filter:grayscale(1)}
+  .endach{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:0 0 14px}
+  .endach span{background:var(--on);border:2px solid var(--acc);border-radius:999px;padding:6px 12px;font-size:.9rem}
+  #helpBtn{font-weight:800;font-size:1.4rem}
+  .helpTip{position:fixed;top:68px;right:14px;z-index:9;background:var(--acc);color:#1a1300;padding:8px 12px;border-radius:10px;font-size:.88rem;font-weight:600;box-shadow:0 6px 18px var(--shadow);max-width:230px}
+  .helpTip:before{content:"";position:absolute;top:-7px;right:16px;border:7px solid transparent;border-top:0;border-bottom-color:var(--acc)}
+  /* tutorial */
+  .tutHole{position:fixed;z-index:40;border-radius:12px;box-shadow:0 0 0 9999px rgba(5,10,20,.62);pointer-events:none;border:3px solid var(--acc)}
+  .tutHole.none{width:0!important;height:0!important;left:50%!important;top:50%!important;border:0}
+  .tutBlock{position:fixed;inset:0;z-index:39}
+  .tutBubble{position:fixed;z-index:41;width:min(360px,calc(100vw - 24px));background:var(--card);color:var(--txt);border:2px solid var(--acc);border-radius:14px;padding:14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+  .tutBubble h4{margin:0 0 6px;color:var(--acc);font-size:1.05rem}
+  .tutBubble p{margin:0 0 10px;line-height:1.4;font-size:.95rem}
+  .tutBubble .tutDo{color:var(--acc2);font-weight:600}
+  .tutBubble .tutNav{display:flex;gap:8px;align-items:center}
+  .tutBubble .tutNav .btn{margin:0;padding:8px 12px;font-size:.9rem;width:auto}
+  .tutBubble .tutNav .grow{flex:1;color:var(--mut);font-size:.8rem}
+  @media (max-width:520px){.opts{grid-template-columns:1fr}.flagbox{height:180px}.flagbox img{max-height:170px}.row .btn{font-size:.95rem}}
+  /* ---------- TELÉFONO: las 4 banderas caben sin bajar, título más chico, mapa a la altura de la pantalla ---------- */
+  @media (max-width:520px){
+    h1{font-size:1.3rem;padding:0 50px}
+    .opts:has(.flagopt){grid-template-columns:1fr 1fr;gap:8px}
+    .opt.flagopt{min-height:110px;padding:8px 8px 8px 26px}
+    .opt.flagopt img{max-height:92px}
+    .opt.flagopt .k{top:4px;left:4px;width:22px;height:22px}
+    .opt{min-height:50px;padding:10px}
+    .card{padding:14px}
+    #mapBox{height:clamp(240px,80vw,calc(100dvh - 330px))}
+    .mq .target{font-size:1.3rem}
+    .mq img{height:48px}
+  }
+</style>
+</head>
+<body>
+<button class="corner left hidden" id="back" data-i18n-title="back">←</button>
+<button class="corner right hidden" id="pauseBtn" data-i18n-title="pause">❚❚</button>
+<button class="corner right" id="helpBtn" data-i18n-title="help">?</button>
+<div class="helpTip hidden" id="helpTip" data-i18n="helpTip"></div>
+<div class="toastbox" id="toasts"></div>
+
+<div class="wrap">
+  <div id="hdr">
+    <h1 data-i18n="title">🌍 Banderas del Mundo</h1>
+    <p class="sub" data-i18n="sub"></p>
+    <div class="dayStreak" id="dayStreak"></div>
+  </div>
+
+  <!-- INICIO -->
+  <div id="start" class="card">
+    <div class="opt-group" id="gModo"><h3 data-i18n="mode"></h3>
+      <div class="chips" data-key="modo">
+        <button class="chip on" data-v="opts" data-i18n="modeOpts"></button>
+        <button class="chip" data-v="map" data-i18n="modeMap"></button>
+        <button class="chip" data-v="sil" data-i18n="modeSil"></button>
+        <button class="chip" data-v="write" data-i18n="modeWrite"></button>
+        <button class="chip" data-v="globle" data-i18n="modeGloble"></button>
+        <button class="chip" data-v="nameall" data-i18n="modeNameAll"></button>
+      </div></div>
+    <div class="startGrid">
+      <div class="opt-group" id="gSobre"><h3 data-i18n="about"></h3>
+        <div class="chips" data-key="sobre">
+          <button class="chip on" data-v="flags" data-i18n="aFlags"></button>
+          <button class="chip" data-v="caps" data-i18n="aCaps"></button>
+        </div></div>
+      <div class="opt-group" id="gTipo"><h3 data-i18n="qtype"></h3>
+        <div class="chips" data-key="tipo" id="tipoChips"></div></div>
+      <div class="opt-group" id="gFormato"><h3 data-i18n="format"></h3>
+        <div class="chips" data-key="formato">
+          <button class="chip on" data-v="normal" data-i18n="fNormal"></button>
+          <button class="chip" data-v="crono" data-i18n="fCrono"></button>
+          <button class="chip" data-v="sudden" data-i18n="fSudden"></button>
+          <button class="chip" data-v="study" data-i18n="fStudy"></button>
+        </div></div>
+      <div class="opt-group" id="gDif"><h3 data-i18n="difficulty"></h3>
+        <div class="chips" data-key="dif">
+          <button class="chip" data-v="easy" data-i18n="dEasy"></button>
+          <button class="chip on" data-v="normal" data-i18n="dNormal"></button>
+          <button class="chip" data-v="hard" data-i18n="dHard"></button>
+        </div></div>
+      <div class="opt-group" id="gReg"><h3 data-i18n="region"></h3>
+        <div class="chips" data-key="reg">
+          <button class="chip on" data-v="world" data-i18n="rWorld"></button>
+          <button class="chip" data-v="af" data-i18n="rAf"></button>
+          <button class="chip" data-v="am" data-i18n="rAm"></button>
+          <button class="chip" data-v="as" data-i18n="rAs"></button>
+          <button class="chip" data-v="eu" data-i18n="rEu"></button>
+          <button class="chip" data-v="oc" data-i18n="rOc"></button>
+        </div></div>
+      <div class="opt-group" id="gSet"><h3 data-i18n="flags"></h3>
+        <div class="chips" data-key="set">
+          <button class="chip on" data-v="all" data-i18n="all"></button>
+          <button class="chip" data-v="pais" data-i18n="onlyCountries"></button>
+          <button class="chip" data-v="terr" data-i18n="onlyTerr"></button>
+        </div></div>
+      <div class="opt-group" id="gCount"><h3 data-i18n="count"></h3>
+        <div class="chips" data-key="n">
+          <button class="chip" data-v="10">10</button>
+          <button class="chip on" data-v="20">20</button>
+          <button class="chip" data-v="50">50</button>
+          <button class="chip" data-v="0" data-i18n="allN"></button>
+        </div></div>
+      <div class="opt-group" id="gTime"><h3 data-i18n="timePerQ"></h3>
+        <div class="chips" data-skey="time">
+          <button class="chip" data-v="10">10 s</button>
+          <button class="chip" data-v="20">20 s</button>
+          <button class="chip" data-v="30">30 s</button>
+          <button class="chip" data-v="60">60 s</button>
+          <button class="chip" data-v="0" data-i18n="noLimit"></button>
+        </div></div>
+      <div class="opt-group" id="gMapTime"><h3 data-i18n="mapTime"></h3>
+        <div class="chips" data-skey="mapTime">
+          <button class="chip" data-v="10">10 s</button>
+          <button class="chip" data-v="15">15 s</button>
+          <button class="chip" data-v="20">20 s</button>
+          <button class="chip" data-v="30">30 s</button>
+          <button class="chip" data-v="45">45 s</button>
+          <button class="chip" data-v="60">60 s</button>
+          <button class="chip" data-v="0" data-i18n="noLimit"></button>
+        </div></div>
+      <div class="opt-group" id="gNameTime"><h3 data-i18n="nameTime"></h3>
+        <div class="chips" data-skey="nameTime">
+          <button class="chip" data-v="5">5 min</button>
+          <button class="chip" data-v="10">10 min</button>
+          <button class="chip" data-v="15">15 min</button>
+          <button class="chip" data-v="0" data-i18n="noLimit"></button>
+        </div></div>
+    </div>
+    <button class="btn" id="go" data-i18n="play"></button>
+    <div class="row" id="reviewRow">
+      <button class="btn sec" id="reviewBtn"></button>
+      <button class="btn sec" id="statsBtn" data-i18n="statsBtn"></button>
+    </div>
+    <div class="row">
+      <button class="btn sec" id="listBtn" data-i18n="listBtn"></button>
+      <button class="btn sec" id="setBtn" data-i18n="settingsBtn"></button>
+    </div>
+    <div class="best" id="best"></div>
+  </div>
+
+  <!-- JUEGO -->
+  <div id="game" class="card hidden">
+    <div class="hud"><span><span id="qLabel"></span> <b id="qn">1</b><span id="qtWrap">/<b id="qt">20</b></span></span><span id="streakBox"><span data-i18n="streak"></span> <b id="streak">0</b></span><span><span data-i18n="points"></span> <b id="score">0</b></span><span class="lives" id="lives"></span></div>
+    <div id="timerBox">
+      <div class="timer"><div id="bar"></div></div>
+      <div class="secs" id="secs">30 s</div>
+    </div>
+    <div id="qwrap"></div>
+    <div id="mapBox" class="hidden">
+      <svg id="mapSvg" xmlns="http://www.w3.org/2000/svg"></svg>
+      <div class="mapctl">
+        <button id="zIn" data-i18n-title="zoomIn">+</button>
+        <button id="zOut" data-i18n-title="zoomOut">−</button>
+        <button id="zHome" data-i18n-title="zoomHome">⌂</button>
+      </div>
+      <div id="mapTip" class="hidden"></div>
+    </div>
+    <div id="qwrap2"></div>
+    <div class="feedback" id="fb"></div>
+    <div class="row endrow"><button class="btn hidden" id="next"></button><button class="btn sec hidden" id="again2" data-i18n="again"></button></div>
+    <div class="hint hidden" id="hint"></div>
+  </div>
+
+  <!-- FIN -->
+  <div id="end" class="card hidden">
+    <h2 class="lost-title hidden" id="endTitle"></h2>
+    <p class="sub hidden" id="endSub"></p>
+    <div class="big" id="final">0</div>
+    <p class="sub" id="finalmsg"></p>
+    <div class="endach hidden" id="endAch"></div>
+    <div class="stats" id="endStats">
+      <div><b id="sOk">0</b><span id="lblOk"></span></div>
+      <div><b id="sBad">0</b><span id="lblBad"></span></div>
+      <div><b id="sStreak">0</b><span data-i18n="bestStreak"></span></div>
+    </div>
+    <div id="missWrap"><h3 style="margin:0 0 8px" data-i18n="review"></h3><div class="misses" id="misses"></div></div>
+    <div class="row"><button class="btn" id="again" data-i18n="again"></button><button class="btn sec" id="menu" data-i18n="menu"></button></div>
+  </div>
+
+  <!-- LISTA DE PAÍSES -->
+  <div id="list" class="card hidden">
+    <div class="list-head"><h2 data-i18n="listTitle"></h2></div>
+    <input class="search" id="lsearch" type="search" autocomplete="off" data-i18n-ph="search">
+    <div class="lcount" id="lcount"></div>
+    <div id="litems"></div>
+  </div>
+
+  <!-- ESTADÍSTICAS Y LOGROS -->
+  <div id="stats" class="card hidden">
+    <h2 style="margin:0 0 12px;text-align:center" data-i18n="statsTitle"></h2>
+    <div class="chips" id="statsCat" style="justify-content:center">
+      <button class="chip on" data-v="f" data-i18n="sFlags"></button>
+      <button class="chip" data-v="m" data-i18n="sMap"></button>
+      <button class="chip" data-v="c" data-i18n="sCaps"></button>
+    </div>
+    <div class="statnums">
+      <div><b id="stN">0</b><span data-i18n="sAnswered"></span></div>
+      <div><b id="stPct">0%</b><span data-i18n="sPct"></span></div>
+      <div><b id="stPlayed">0</b><span data-i18n="sKnown"></span></div>
+    </div>
+    <div id="statsMapSlot"></div>
+    <div class="legend" data-i18n="legend"></div>
+    <h3 style="margin:0 0 8px" data-i18n="worst"></h3>
+    <div class="misses" id="worstList"></div>
+    <h3 style="margin:14px 0 8px"><span data-i18n="achTitle"></span> <small id="achCount" style="color:var(--mut)"></small></h3>
+    <div class="achgrid" id="achGrid"></div>
+    <button class="btn sec" id="resetStatsBtn" data-i18n="resetStats"></button>
+  </div>
+</div>
+
+<!-- TUTORIAL -->
+<div class="tutBlock hidden" id="tutBlock"></div>
+<div class="tutHole hidden" id="tutHole"></div>
+<div class="tutBubble hidden" id="tutBubble">
+  <h4 id="tutTitle"></h4>
+  <p id="tutText"></p>
+  <div class="tutNav">
+    <span class="grow" id="tutStep"></span>
+    <button class="btn sec" id="tutPrev" data-i18n="tPrev"></button>
+    <button class="btn" id="tutNext" data-i18n="tNext"></button>
+    <button class="btn sec" id="tutExit" data-i18n="tExit"></button>
+  </div>
+</div>
+
+<!-- BANDERA AMPLIADA -->
+<div class="overlay zoomov hidden" id="zoomOv">
+  <button class="corner right" id="zoomBack" data-i18n-title="close">→</button>
+  <div class="zoombox"><img id="zoomImg" alt=""><div id="zoomName"></div></div>
+</div>
+
+<!-- PAUSA -->
+<div class="overlay hidden" id="pauseOv">
+  <div class="card modal">
+    <h2 data-i18n="paused"></h2>
+    <button class="btn" id="resumeBtn" data-i18n="resume"></button>
+    <button class="btn sec" id="pSetBtn" data-i18n="settingsBtn"></button>
+    <button class="btn sec" id="pMenuBtn" data-i18n="mainMenu"></button>
+  </div>
+</div>
+
+<!-- CONFIGURACIÓN -->
+<div class="overlay hidden" id="setOv">
+  <div class="card modal">
+    <h2 data-i18n="settings"></h2>
+    <div class="opt-group"><h3 data-i18n="volume"></h3>
+      <div class="volrow"><button class="iconbtn" id="muteBtn" data-i18n-title="mute">🔊</button><input type="range" id="vol" min="0" max="100" step="5"><span id="volPct">70%</span></div></div>
+    <div class="opt-group"><h3 data-i18n="language"></h3>
+      <select id="lang"><option value="es">Español</option><option value="en">English</option><option value="pt">Português</option></select></div>
+    <div class="opt-group"><h3 data-i18n="timePerQ"></h3>
+      <div class="chips" data-skey="time">
+        <button class="chip" data-v="10">10 s</button>
+        <button class="chip" data-v="20">20 s</button>
+        <button class="chip" data-v="30">30 s</button>
+        <button class="chip" data-v="60">60 s</button>
+        <button class="chip" data-v="0" data-i18n="noLimit"></button>
+      </div></div>
+    <div class="opt-group"><h3 data-i18n="mapTime"></h3>
+      <div class="chips" data-skey="mapTime">
+        <button class="chip" data-v="10">10 s</button>
+        <button class="chip" data-v="15">15 s</button>
+        <button class="chip" data-v="20">20 s</button>
+        <button class="chip" data-v="30">30 s</button>
+        <button class="chip" data-v="45">45 s</button>
+        <button class="chip" data-v="60">60 s</button>
+        <button class="chip" data-v="0" data-i18n="noLimit"></button>
+      </div></div>
+    <div class="opt-group"><h3 data-i18n="theme"></h3>
+      <div class="chips" data-skey="theme">
+        <button class="chip" data-v="dark" data-i18n="dark"></button>
+        <button class="chip" data-v="light" data-i18n="light"></button>
+      </div></div>
+    <div class="row"><button class="btn sec" id="fsBtn" data-i18n="fullscreen"></button><button class="btn sec" id="resetBtn" data-i18n="resetRecords"></button></div>
+    <div class="best" id="setMsg"></div>
+    <button class="btn" id="closeSet" data-i18n="close"></button>
+  </div>
+</div>
+
+<script src="mapa.js"></script>
+<script src="capitales.js"></script>
+<script src="distancias.js"></script>
+<script>
+// ---------- DATOS ----------
+const NAMES = {ad:"Andorra",ae:"Emiratos Árabes Unidos",af:"Afganistán",ag:"Antigua y Barbuda",ai:"Anguila",al:"Albania",am:"Armenia",ao:"Angola",aq:"Antártida",ar:"Argentina",as:"Samoa Americana",at:"Austria",au:"Australia",aw:"Aruba",ax:"Åland",az:"Azerbaiyán",ba:"Bosnia y Herzegovina",bb:"Barbados",bd:"Bangladés",be:"Bélgica",bf:"Burkina Faso",bg:"Bulgaria",bh:"Baréin",bi:"Burundi",bj:"Benín",bl:"San Bartolomé",bm:"Bermudas",bn:"Brunéi",bo:"Bolivia",bq:"Caribe Neerlandés (Bonaire)",br:"Brasil",bs:"Bahamas",bt:"Bután",bw:"Botsuana",by:"Bielorrusia",bz:"Belice",ca:"Canadá",cc:"Islas Cocos",cd:"República Democrática del Congo",cf:"República Centroafricana",cg:"República del Congo",ch:"Suiza",ci:"Costa de Marfil",ck:"Islas Cook",cl:"Chile",cm:"Camerún",cn:"China",co:"Colombia",cr:"Costa Rica",cu:"Cuba",cv:"Cabo Verde",cw:"Curazao",cx:"Isla de Navidad",cy:"Chipre",cz:"República Checa",de:"Alemania",dj:"Yibuti",dk:"Dinamarca",dm:"Dominica",do:"República Dominicana",dz:"Argelia",ec:"Ecuador",ee:"Estonia",eg:"Egipto",er:"Eritrea",es:"España",et:"Etiopía",fi:"Finlandia",fj:"Fiyi",fk:"Islas Malvinas",fm:"Micronesia",fo:"Islas Feroe",fr:"Francia",ga:"Gabón",gb:"Reino Unido","gb-eng":"Inglaterra","gb-nir":"Irlanda del Norte","gb-sct":"Escocia","gb-wls":"Gales",gd:"Granada",ge:"Georgia",gf:"Guayana Francesa",gg:"Guernsey",gh:"Ghana",gi:"Gibraltar",gl:"Groenlandia",gm:"Gambia",gn:"Guinea",gp:"Guadalupe",gq:"Guinea Ecuatorial",gr:"Grecia",gs:"Islas Georgias del Sur y Sándwich del Sur",gt:"Guatemala",gu:"Guam",gw:"Guinea-Bisáu",gy:"Guyana",hk:"Hong Kong",hn:"Honduras",hr:"Croacia",ht:"Haití",hu:"Hungría",id:"Indonesia",ie:"Irlanda",il:"Israel",im:"Isla de Man",in:"India",io:"Territorio Británico del Océano Índico",iq:"Irak",ir:"Irán",is:"Islandia",it:"Italia",je:"Jersey",jm:"Jamaica",jo:"Jordania",jp:"Japón",ke:"Kenia",kg:"Kirguistán",kh:"Camboya",ki:"Kiribati",km:"Comoras",kn:"San Cristóbal y Nieves",kp:"Corea del Norte",kr:"Corea del Sur",kw:"Kuwait",ky:"Islas Caimán",kz:"Kazajistán",la:"Laos",lb:"Líbano",lc:"Santa Lucía",li:"Liechtenstein",lk:"Sri Lanka",lr:"Liberia",ls:"Lesoto",lt:"Lituania",lu:"Luxemburgo",lv:"Letonia",ly:"Libia",ma:"Marruecos",mc:"Mónaco",md:"Moldavia",me:"Montenegro",mg:"Madagascar",mh:"Islas Marshall",mk:"Macedonia del Norte",ml:"Malí",mm:"Myanmar",mn:"Mongolia",mo:"Macao",mp:"Islas Marianas del Norte",mq:"Martinica",mr:"Mauritania",ms:"Montserrat",mt:"Malta",mu:"Mauricio",mv:"Maldivas",mw:"Malaui",mx:"México",my:"Malasia",mz:"Mozambique",na:"Namibia",nc:"Nueva Caledonia",ne:"Níger",nf:"Isla Norfolk",ng:"Nigeria",ni:"Nicaragua",nl:"Países Bajos",no:"Noruega",np:"Nepal",nr:"Naoero (Nauru)",nu:"Niue",nz:"Nueva Zelanda",om:"Omán",pa:"Panamá",pe:"Perú",pf:"Polinesia Francesa",pg:"Papúa Nueva Guinea",ph:"Filipinas",pk:"Pakistán",pl:"Polonia",pm:"San Pedro y Miquelón",pn:"Islas Pitcairn",pr:"Puerto Rico",ps:"Palestina",pt:"Portugal",pw:"Palaos",py:"Paraguay",qa:"Catar",re:"Reunión",ro:"Rumania",rs:"Serbia",ru:"Rusia",rw:"Ruanda",sa:"Arabia Saudita",sb:"Islas Salomón",sc:"Seychelles",sd:"Sudán",se:"Suecia",sg:"Singapur",sh:"Santa Elena, Ascensión y Tristán de Acuña",si:"Eslovenia",sk:"Eslovaquia",sl:"Sierra Leona",sm:"San Marino",sn:"Senegal",so:"Somalia",sr:"Surinam",ss:"Sudán del Sur",st:"Santo Tomé y Príncipe",sv:"El Salvador",sx:"Sint Maarten",sy:"Siria",sz:"Esuatini",tc:"Islas Turcas y Caicos",td:"Chad",tf:"Tierras Australes y Antárticas Francesas",tg:"Togo",th:"Tailandia",tj:"Tayikistán",tk:"Tokelau",tl:"Timor Oriental",tm:"Turkmenistán",tn:"Túnez",to:"Tonga",tr:"Turquía",tt:"Trinidad y Tobago",tv:"Tuvalu",tw:"Taiwán",tz:"Tanzania",ua:"Ucrania",ug:"Uganda",us:"Estados Unidos",uy:"Uruguay",uz:"Uzbekistán",va:"Ciudad del Vaticano",vc:"San Vicente y las Granadinas",ve:"Venezuela",vg:"Islas Vírgenes Británicas",vi:"Islas Vírgenes de EE. UU.",vn:"Vietnam",vu:"Vanuatu",wf:"Wallis y Futuna",ws:"Samoa",xk:"Kosovo",ye:"Yemen",yt:"Mayotte",za:"Sudáfrica",zm:"Zambia",zw:"Zimbabue"};
+
+// Territorios, dependencias y regiones especiales (dueño entre paréntesis en pantalla final)
+const TERR = {ai:"Reino Unido",aq:"Tratado Antártico",as:"EE. UU.",aw:"Países Bajos",ax:"Finlandia",bl:"Francia",bm:"Reino Unido",bq:"Países Bajos",cc:"Australia",ck:"Nueva Zelanda",cw:"Países Bajos",cx:"Australia",fk:"Reino Unido / reclamado por Argentina",fo:"Dinamarca","gb-eng":"Reino Unido","gb-nir":"Reino Unido","gb-sct":"Reino Unido","gb-wls":"Reino Unido",gf:"Francia",gg:"Corona británica",gi:"Reino Unido",gl:"Dinamarca",gp:"Francia",gs:"Reino Unido / reclamado por Argentina",gu:"EE. UU.",hk:"China",im:"Corona británica",io:"Reino Unido",je:"Corona británica",ky:"Reino Unido",mo:"China",mp:"EE. UU.",mq:"Francia",ms:"Reino Unido",nc:"Francia",nf:"Australia",nu:"Nueva Zelanda",pf:"Francia",pm:"Francia",pn:"Reino Unido",pr:"EE. UU.",re:"Francia",sh:"Reino Unido",sx:"Países Bajos",tc:"Reino Unido",tf:"Francia",tk:"Nueva Zelanda",vg:"Reino Unido",vi:"EE. UU.",wf:"Francia",yt:"Francia"};
+
+// Grupos de banderas que se confunden (curados a mano)
+const GROUPS = [
+ ["ro","td","ad","md"],["id","mc","pl","sg"],["ie","ci","it","mx","fr"],["au","nz","ck","tv","nu"],
+ ["nl","lu","py","hr","fr","ru"],["ru","rs","si","sk","bg"],["no","is","dk","fi","se","fo","ax"],
+ ["ve","ec","co"],["sn","ml","gn","cm","bj"],["eg","ye","iq","sy"],["ae","jo","ps","kw","sd"],
+ ["us","lr","my","pr","cu"],["ni","sv","hn","gt","ar","uy"],["sh","tc","ai","ms","ky","vg","fk","gs","pn","bm","io"],
+ ["cz","ph","pr","cu","bs"],["gb","gb-eng","gb-sct","gb-nir","gb-wls","ge"],["tr","tn","dz","pk"],
+ ["at","lv","lb","pe","ca"],["hu","bg","ir","tj","in","ne"],["bo","gh","lt","gw","mu","et"],
+ ["cl","tx","pr","cu","cz"],["qa","bh","mt"],["jp","bd","kr","pw","gl"],["gp","mq","gf","re","yt","pm"],
+ ["tg","zw","st","ga","sr"],["gu","as","mp","vi","pr"],["ag","bb","lc","vc","dm","gd","kn","jm","tt"],
+ ["sa","pk","dz","tm","mr"],["ke","ss","mw","sd"],["ba","xk","cv","eu"],["nc","pf","wf","tf"],
+ ["cw","bq","aw","sx"],["gg","je","gb-eng","im"],["cn","hk","mo","tw","vn","kg"],["bn","mh","tk","ki"],
+ ["al","me","mk","rs"],["cf","cg","cd","td"],["so","fm","vn","mo"],["lk","bt","ug","zm","zw","mz"],
+ ["ee","bw","sl","fi"],["by","ua","kz","uz"],["np","bt","bh"],["va","pt","ws"]
+];
+
+// Grupos MUY parecidos: banderas que casi solo se distinguen por un detalle.
+// Mientras más chico el grupo, más pesa al elegir las alternativas.
+const CLUSTERS = [
+ // franjas y bandas
+ ["id","mc","pl","sg"],["ro","td","ad","md"],["ro","td","be","de"],["de","be","ug"],
+ ["nl","lu","py","hr"],["ru","si","sk","rs","hr"],["nl","ru","fr","lu"],
+ ["hu","bg","ir","tj"],["hu","it","mx","ir"],["ie","ci","it","ng"],["in","ne","ie","ci"],["ng","nf","it","ie"],
+ ["bo","gh","lt","et"],["ml","sn","gn","cm"],["gn","ml","bj","sn","gw"],["mm","lt","gh","bo"],
+ ["ye","eg","iq","sy"],["ae","jo","ps","kw","sd"],["ps","jo","sd"],
+ ["at","lv","lb","pe"],["ca","pe","lb","at"],["ve","ec","co"],["ar","sv","ni","hn"],["gt","ar","sv","ni","uy"],
+ ["gr","uy","il","ar"],["li","ht","la"],["th","cr","kp"],["ee","bw","sl","ga"],["ua","kz","se"],
+ ["ke","ss","mw","sd"],["tz","cd","na","sb"],["kn","tt","cg","tz"],["sl","ga","rw","ee"],
+ // barras y estrellas / cantón
+ ["us","lr","my","pr","cu"],["us","lr","my","to"],["cu","pr","cz","ph","bs"],["cl","cz","pr","cu","ph"],
+ // cruces nórdicas y otras
+ ["no","is","fo","dk"],["se","ax","fi","is"],["dk","ch","to","no"],["gb-eng","ge","gg","gb-nir"],["gb","gb-nir","gb-sct","je"],
+ // bandera británica en el cantón
+ ["au","nz","ck","tv","fj"],["nz","au","ck","nu"],["ms","ky","vg","tc"],["ai","fk","sh","pn","gs"],["bm","io","ky","tc"],
+ // media luna, sol, círculo, estrella
+ ["tr","tn","dz","mv"],["pk","dz","tm","sa","mr"],["jp","bd","pw","kr"],["qa","bh","mt"],["cn","vn","kg","hk"],
+ ["so","fm","vn"],["al","me","rs","mk"],["af","sa","iq","ir"],["cy","xk","ba"],["mo","hk","cn","vn"],
+ // Caribe, Pacífico y territorios
+ ["ag","bb","lc","vc","dm","gd","jm"],["gp","mq","gf","re","yt","pm"],["nc","pf","wf","tf"],["cw","bq","aw","sx"],
+ ["gu","as","mp","vi","pr"],["bn","mh","tk","ki"],["tg","zw","st","ga","sr"]
+];
+
+const NEAR = Object.fromEntries("ad:ro,td,md,be,sn,ml,bb,mx ae:eh,ps,sy,jo,kw,sd,ye,eg af:bd,bb,sa,gp,mo,vc,gn,mw ag:ma,im,mv,li,ht,ws,hk,tn ai:sh,tc,fk,ky,ms,pn,gs,vg al:cn,kg,ma,vn,im,me,tr,tn am:gm,ma,lt,ve,mv,gd,la,im ao:pg,by,bf,vu,ma,ly,im,gh aq:so,fm,gt,hn,kz,ar,pw,ni ar:fm,hn,ni,lc,uz,so,gt,sl as:xk,kw,mo,sv,mp,nl,kh,bs at:hu,lv,nl,ye,eg,iq,ir,pf au:nz,gs,pn,ms,ck,sh,tc,vg aw:fm,so,lc,kz,xk,bw,fj,gt ax:ga,se,nc,is,dm,az,bs,bd az:nc,ga,rw,gy,bs,st,uz,ax ba:xk,mo,bb,mp,vc,sa,cx,gu bb:af,td,md,ro,xk,mp,ad,vc bd:sa,mo,xk,br,af,dm,tm,cx be:td,ro,sn,ad,ml,md,fr,mx bf:vu,by,bo,gh,ao,gm,gw,ly bg:ru,sk,si,lt,cz,pl,ve,gi bh:qa,mt,mg,mk,to,cn,ma,tr bi:mm,gb-sct,gd,bt,mr,th,fm,mk bj:cm,cg,ml,sn,pt,ro,td,md bl:yt,cy,jp,vi,kr,sm,je,ar bm:ma,im,wf,cn,ws,hk,tr,tl bn:nu,bt,lk,lt,mm,ec,ve,mk bo:gh,ne,by,bf,in,hu,iq,eg bq:dj,fm,so,fj,sx,tf,aw,tv br:sa,bd,tm,mo,dm,cc,cx,zm bs:mo,cx,ga,sa,xk,gy,nc,bd bt:mk,mm,es,hk,nu,lk,cn,ec bw:fm,so,aw,fj,xk,kz,lc,gt by:gh,bf,bo,ma,mw,vu,ao,im bz:gu,xk,la,mp,mo,ht,nr,sa ca:pe,cn,ma,im,bt,tr,mk,hk cc:tm,sa,zm,cx,mo,br,bd,dm cd:xk,na,so,mh,kz,aw,fm,mp cf:ir,gf,bm,ua,et,pf,lk,lv cg:ml,bj,sn,ro,tl,td,lk,ws ch:hk,tn,kg,im,vn,cn,tr,ma ci:ng,gn,pe,gt,nf,gy,mm,gf ck:nz,au,gs,pn,ms,sh,vg,ky cl:cz,pl,sk,bg,ru,om,gl,bm cm:bj,pt,tl,cg,lk,ml,ma,ro cn:ma,im,kg,vn,tr,hk,me,tn co:ec,lt,ve,mm,gw,ma,lk,mk cr:sr,th,kp,cu,bw,az,ga,sz cu:cr,tg,sr,bw,th,xk,aw,gy cv:cw,xk,mo,mp,rw,nr,so,gu cw:xk,cv,sa,mo,gu,nr,mp,tm cx:sa,mo,tm,bd,bs,cc,xk,gu cy:bl,yt,vi,jp,kr,sm,je,ar cz:cl,pl,bg,ru,sk,gl,bj,si de:mw,mz,ma,ws,li,im,cn,me dj:fm,uz,aw,ar,so,bq,lc,sm dk:lv,at,im,ma,hk,mk,cn,tr dm:bd,sa,br,mo,mw,tm,cx,cc do:lv,hu,nl,at,dk,py,sc,eg dz:fm,cm,ie,us,fj,aw,bw,so ec:co,mm,lt,ve,bt,gw,ma,mk ee:bw,rs,mz,fi,aw,th,xk,so eg:ye,iq,hu,in,nl,py,hr,tj eh:ps,jo,ae,sy,nl,mw,hu,sd er:gy,ma,by,kp,mw,gn,mq,ga es:ma,cn,im,mk,kg,hk,tr,me et:ir,li,ga,es,ma,kn,mn,mq fi:fo,bw,fm,yt,sm,th,lc,aw fj:fm,tv,so,io,aw,ar,bw,gt fk:ms,ky,sh,vg,ai,gs,tc,pn fm:so,ar,lc,gt,aw,fj,bw,sm fo:fi,yt,gb-eng,gg,gb-nir,bl,vi,cy fr:mx,it,ie,sn,pe,ro,be,ng ga:st,ax,bs,sl,se,nc,az,gy gb:bw,ma,gy,kp,xk,gm,er,gb-sct gb-eng:gb-nir,gg,ge,yt,jp,fo,bl,vi gb-nir:gb-eng,gg,ge,fo,yt,cy,vi,bl gb-sct:so,fm,aw,bw,aq,fj,kz,xk gb-wls:sm,om,bf,dj,az,by,pl,bw gd:lt,ma,mv,mr,tl,am,ve,mm ge:gb-eng,gb-nir,gg,jp,yt,vi,fo,bl gf:mz,gn,ua,et,tm,mq,de,st gg:gb-eng,gb-nir,ge,yt,fo,jp,bl,vi gh:bo,by,bf,ne,es,in,vu,iq gi:pl,gl,sk,bg,ir,ru,pf,cz gl:pl,gi,sk,cz,bg,cl,ru,bt gm:bf,am,by,vu,no,bo,ma,za gn:gy,af,ci,bb,gw,vc,gd,er gp:sa,tk,bd,af,mo,xk,bb,gu gq:ir,kw,at,lv,ae,sy,hu,et gr:fm,so,ar,bw,aw,lc,fj,gt gs:pn,nz,sh,ms,vg,tc,ky,fk gt:fm,so,ng,lc,aq,ar,aw,fj gu:xk,sa,mo,bz,nr,mp,nz,cw gw:bf,co,om,gn,by,bo,gh,vu gy:er,st,bs,gn,ga,nc,bd,az hk:tn,im,cn,kg,vn,ma,tr,me hn:ni,ar,sv,sl,fm,so,uz,aq hr:py,nl,hu,eg,in,ye,iq,lu ht:li,ws,bz,xk,ag,mp,ua,ph hu:nl,in,py,ye,tj,eg,ne,at id:mc,sg,ki,rs,lu,mk,my,hu ie:it,mx,fr,sn,ng,gt,ml,pe il:ar,fm,uy,hn,ni,uz,yt,lc im:ma,cn,hk,tn,tr,kg,vn,me in:hu,ne,py,nl,eg,ye,iq,tj io:fj,fm,tv,aw,so,bw,xk,gt iq:eg,ye,hu,in,nl,py,tj,hr ir:gq,at,sy,kw,et,pf,lv,ae is:se,xk,sv,ax,so,ni,tf,mo it:mx,ie,fr,sn,ng,ml,pe,ro je:vi,cy,bl,yt,kr,jp,ar,sm jm:sa,tm,zm,bd,mo,cc,sb,gp jo:eh,ps,ae,mw,nl,sy,bo,gy jp:bl,cy,yt,vi,kr,sm,gb-eng,je ke:mw,ss,sa,by,nc,bd,st,dm kg:vn,cn,me,tn,im,hk,tr,al kh:kp,nc,sz,xk,mw,bs,cw,nr ki:bf,mc,ma,by,id,im,us,sg km:bj,in,cz,py,bo,za,hu,ne kn:zm,li,ws,sa,et,ma,bj,pt kp:sz,kh,ma,cr,er,nc,im,by kr:bl,yt,jp,cy,vi,sm,je,ar kw:gq,ae,ir,eh,et,ht,sy,lv ky:vg,fk,gs,sh,pn,tc,ms,ai kz:so,mo,xk,fm,aw,pw,tv,mp la:mv,bz,mr,im,gu,ma,am,gd lb:pf,at,hu,tj,ir,nl,in,lv lc:fm,ar,so,aw,gt,sm,bw,kz li:ht,ws,ma,ph,mq,kn,et,im lk:ma,mk,tl,me,im,cn,es,wf lr:us,dk,io,fm,mk,ma,pf,my ls:sv,ni,uz,sl,tj,nl,sy,hu lt:ve,mm,co,ec,gd,ma,mv,bg lu:py,nl,hu,in,hr,ne,tj,sl lv:dk,at,hu,nl,ma,ye,eg,im ly:vu,ao,by,bf,pg,sa,mw,gm ma:im,cn,tr,al,me,hk,tl,kg mc:id,sg,rs,ki,us,fj,my,lu md:ad,ro,td,sn,ml,be,bb,bj me:kg,vn,cn,im,ma,tn,hk,al mg:qa,bh,sx,mt,dj,bf,by,pk mh:xk,mo,sb,mp,so,nr,na,cd mk:ma,cn,im,hk,me,es,tr,kg ml:sn,td,ro,md,be,ad,cg,bj mm:lt,ve,ec,bt,co,gd,hk,mk mn:ma,im,mv,no,et,hk,ws,sz mo:sa,xk,bd,tm,mp,cx,gu,kz mp:xk,mo,gu,so,bd,sa,kz,nr mq:tm,sa,cx,cc,li,bd,nr,st mr:la,mv,gd,lt,tm,sa,mo,bz ms:fk,gs,nz,sh,pn,tc,vg,ky mt:bh,qa,mg,dk,bt,sg,sx,to mu:bo,by,gh,vu,gm,bf,ma,mw mv:ma,im,la,lt,gd,mr,cn,no mw:ke,by,de,nc,bd,dm,sa,vu mx:it,fr,ie,sn,ml,ro,be,pe my:ws,ma,us,cg,im,lk,sz,rs mz:gf,de,li,ua,mq,ma,am,tm na:bd,mo,xk,tm,sb,sa,cd,mh nc:az,mw,st,ga,ax,se,bs,gy ne:in,hu,tj,bo,nl,py,eg,iq nf:ng,vc,gt,mx,it,mo,bb,ie ng:nf,gt,it,ie,mx,fr,ci,mo ni:sv,hn,sl,uz,ar,ls,so,fm nl:py,hu,lu,hr,in,ye,eg,iq no:ma,im,gm,bm,mv,ws,hk,lv np:ma,mw,li,nr,au,mq,sa,bd nr:sa,gu,xk,mo,tm,bd,au,mp nu:bt,mk,es,lk,cg,bn,bm,mm nz:au,gs,pn,ms,sh,ck,tc,vg om:gw,by,ma,gy,gb-wls,cl,er,az pa:fm,ie,hu,ar,sm,tf,bm,to pe:fr,mx,it,hk,ie,tn,ci,im pf:lb,at,hu,tj,ir,nl,in,hr pg:ao,vu,ma,tl,by,ly,im,ws ph:li,qa,ht,re,ua,et,rw,az pk:qa,tm,sx,mo,sb,mg,ph,xk pl:cl,cz,gi,gl,sk,bg,ru,si pm:gy,xk,ga,kz,mo,aw,tm,so pn:gs,vg,sh,nz,tc,ms,ky,fk pr:th,pf,lb,ad,us,md,ro,gm ps:eh,jo,ae,nl,hu,sy,ls,sv pt:tl,ml,bj,td,sn,ma,be,ws pw:kz,so,aq,xk,fm,lc,gt,mp py:nl,lu,hr,hu,in,eg,ye,iq qa:bh,mg,mt,sx,ph,pk,ma,to re:xk,ph,aw,sb,so,ht,li,fm ro:td,ad,md,sn,be,ml,mx,fr rs:mc,sg,am,id,th,fj,ki,fm ru:bg,sk,si,cz,lt,ve,pl,th rw:ua,cv,az,aw,cw,xk,mo,uz sa:tm,mo,bd,cx,cc,nr,gu,zm sb:mo,xk,sa,tm,nr,cx,gu,bd sc:gy,bo,gh,by,ma,ne,lk,na sd:ye,eg,iq,hu,nl,in,bo,py se:is,ax,ga,nc,mo,nr,bd,bs sg:mc,id,rs,ki,vi,cy,bl,je sh:tc,ai,pn,gs,ms,fk,ky,nz si:ru,sk,bg,ve,cz,pl,lt,cl sk:ru,bg,si,pl,lt,cz,ve,gl sl:ni,sv,hn,nl,ar,py,ga,uz sm:fm,yt,kr,jp,bl,ar,lc,cy sn:ml,ro,td,be,md,mx,ad,it so:fm,kz,aw,xk,gt,fj,aq,lc sr:cr,th,az,gy,ma,tg,er,sz ss:ke,mw,mo,bd,sa,nc,xk,ls st:ga,nc,gy,gh,az,mw,bo,bs sv:ni,sl,hn,uz,ls,nl,ar,sy sx:by,mg,qa,bf,bo,gh,gm,ki sy:ae,sv,ir,eg,ye,iq,sl,eh sz:kp,ma,kh,gy,tg,im,mn,by tc:sh,ai,pn,gs,ky,ms,vg,fk td:ro,ad,md,be,sn,ml,bb,bj tf:xk,gs,ky,ms,vg,fk,sh,pn tg:st,sz,gm,gy,es,sr,ma,zw th:cr,sr,lt,gd,bw,ma,ve,rs tj:hu,in,ye,nl,eg,ne,iq,py tk:gp,xk,sa,mo,bd,af,sb,mp tl:ma,im,cn,tr,kg,wf,me,hk tm:sa,cc,mo,cx,br,bd,mq,zm tn:hk,im,kg,vn,cn,ma,me,tr to:ma,cn,im,tr,bm,wf,ws,me tr:cn,im,ma,kg,vn,hk,tn,me tt:ma,im,cn,ws,hk,tr,al,wf tv:fj,so,kz,fm,ms,aw,ck,tf tw:ws,ma,wf,cn,im,tr,tl,al tz:tm,sa,mo,bd,cx,br,dm,cc ua:rw,li,ht,mz,gf,az,ph,aw ug:ma,im,es,gd,cn,hk,tl,th us:ki,fm,no,aw,cg,ie,lv,lr uy:fm,il,sm,yt,so,fj,gt,lc uz:ni,sv,ar,hn,ls,sl,hu,fm va:bt,vi,cy,yt,bl,gg,fo,je vc:bb,af,gn,nf,td,ro,ba,ad ve:lt,mm,co,ec,ma,am,ru,gd vg:ky,pn,gs,fk,sh,ms,tc,nz vi:yt,cy,bl,jp,kr,je,sm,fm vn:kg,cn,me,im,tn,tr,hk,al vu:bf,ly,by,ao,pg,gm,mw,gh wf:ma,cn,im,tr,ws,tl,bm,hk ws:tw,ma,im,li,wf,tl,bm,cn xk:mp,mo,so,gu,kz,bd,nr,tf ye:eg,iq,hu,nl,in,py,tj,hr yt:bl,vi,cy,jp,kr,sm,fo,ar za:gm,vu,sa,mo,bf,xk,tm,gu zm:cc,sa,tm,kn,cx,br,mo,mw zw:tg,sr,by,ma,kp,ug,qa,sx".split(" ").map(s=>{const [k,v]=s.split(":");return [k,v.split(",")]}));
+
+// Región (continente) de cada bandera. Algunos países están en dos (Rusia, Turquía, Chipre, el Cáucaso).
+// La Antártida solo sale en "Mundo entero".
+const REGIONS = {
+ af:"ao bf bi bj bw cd cf cg ci cm cv dj dz eg er et ga gh gm gn gq gw io ke km lr ls ly ma mg ml mr mu mw mz na ne ng re rw sc sd sh sl sn so ss st sz td tf tg tn tz ug yt za zm zw",
+ am:"ag ai ar aw bb bl bm bo bq br bs bz ca cl co cr cu cw dm do ec fk gd gf gl gp gs gt gy hn ht jm kn ky lc mq ms mx ni pa pe pm pr py sr sv sx tc tt us uy vc ve vg vi",
+ as:"ae af am az bd bh bn bt cc cn cx cy ge hk id il in iq ir jo jp kg kh kp kr kw kz la lb lk mm mn mo mv my np om ph pk ps qa ru sa sg sy th tj tl tm tr tw uz vn ye",
+ eu:"ad al am at ax az ba be bg by ch cy cz de dk ee es fi fo fr gb gb-eng gb-nir gb-sct gb-wls ge gg gi gr hr hu ie im is it je li lt lu lv mc md me mk mt nl no pl pt ro rs ru se si sk sm tr ua va xk",
+ oc:"as au ck fj fm gu ki mh mp nc nf nr nu nz pf pg pn pw sb tk to tv vu wf ws"
+};
+const REG = {}; Object.entries(REGIONS).forEach(([r,l]) => l.split(" ").forEach(c => (REG[c] = REG[c]||[]).push(r)));
+const inReg = (code, r) => r==="world" || (REG[code]||[]).includes(r);
+
+const ALL = Object.keys(NAMES);
+const $ = id => document.getElementById(id);
+
+// ---------- GUARDADO ----------
+// A prueba de navegadores que bloquean localStorage al abrir archivos locales
+const store = {
+  mem:{},
+  get(k){ try{ return localStorage.getItem(k); }catch(e){ return this.mem[k]||null; } },
+  set(k,v){ try{ localStorage.setItem(k,v); }catch(e){ this.mem[k]=String(v); } },
+  keys(){ let k=[]; try{ k=Object.keys(localStorage); }catch(e){} return [...new Set([...k, ...Object.keys(this.mem)])]; },
+  del(k){ try{ localStorage.removeItem(k); }catch(e){} delete this.mem[k]; }
+};
+const S = {lang:"es", vol:.7, muted:false, time:30, mapTime:20, theme:"dark"};
+try{ Object.assign(S, JSON.parse(store.get("banderas-settings")||"{}")); }catch(e){}
+function saveS(){ store.set("banderas-settings", JSON.stringify(S)); }
+
+// ---------- IDIOMA ----------
+const T = {
+ es:{title:"🌍 Banderas del Mundo",sub:"248 banderas: países, territorios y regiones especiales",qtype:"Tipo de pregunta",flag2name:"Bandera → nombre",name2flag:"Nombre → bandera",mix:"Mezcla",flags:"Banderas",all:"Todas",onlyCountries:"Solo países",onlyTerr:"Solo territorios y regiones",count:"Cantidad de preguntas",allN:"Todas",play:"¡Jugar!",settingsBtn:"⚙ Configuración",best:"Mejor puntaje con esta configuración: ",question:"Pregunta",streak:"Racha",points:"Puntos",whereFlag:"¿De dónde es esta bandera?",whichFlag:"¿Cuál es la bandera de…",next:"Siguiente ➜",results:"Ver resultados",correct:"¡Correcto!",streakOf:"racha de",timeUp:"⏰ ¡Se acabó el tiempo! ",wrong:"Incorrecto. ",was:"Era: ",tapHint:"Haz clic en cualquier parte para continuar",correctL:"correctas",wrongL:"incorrectas / tiempo",bestStreak:"mejor racha",review:"Para repasar",again:"Jugar de nuevo",menu:"Menú",accuracy:"% de aciertos",perfect:" · ¡Perfecto! 🏆",excellent:" · ¡Excelente!",good:" · ¡Bien!",keep:" · ¡A seguir practicando!",record:" · ¡Nuevo récord!",youAnswered:"Respondiste: ",noAnswer:"Sin respuesta (tiempo)",paused:"Pausa",resume:"Reanudar",settings:"Configuración",mainMenu:"Ir al menú principal",volume:"Volumen",mute:"Silenciar",language:"Idioma",timePerQ:"Tiempo por pregunta (alternativas)",noLimit:"Sin límite",theme:"Tema",dark:"Oscuro",light:"Claro",fullscreen:"Pantalla completa",resetRecords:"Borrar récords",confirmReset:"¿Borrar todos los récords guardados?",recordsReset:"Récords borrados",close:"Cerrar",back:"Volver al menú principal",pause:"Pausa",listBtn:"🗺️ Ver lista de países",listTitle:"Países y territorios",search:"Buscar…",shown:"banderas",lives:"Vidas",lost:"💔 ¡Perdiste!",lostSub:"Te equivocaste 5 veces y te quedaste sin vidas.",mode:"Modo de juego",modeOpts:"Alternativas",modeMap:"🗺️ Mapa",name2map:"Nombre → mapa",flag2map:"Bandera → mapa",region:"Región",rWorld:"🌍 Mundo entero",rAf:"África",rAm:"América",rAs:"Asia",rEu:"Europa",rOc:"Oceanía",mapTime:"Tiempo por país en el mapa",whereIs:"¿Dónde está…",whereFlagMap:"¿Dónde está el lugar de esta bandera?",youClicked:"Marcaste: ",mapHint:"Arrastra con el mouse o usa las flechas para moverte · rueda o +/− para acercar",mapNext:"Enter, Espacio o «Siguiente» para continuar · pasa el mouse por el mapa para ver los nombres",zoomIn:"Acercar (+)",zoomOut:"Alejar (−)",zoomHome:"Ver toda la región (0)"},
+ en:{title:"🌍 Flags of the World",sub:"248 flags: countries, territories and special regions",qtype:"Question type",flag2name:"Flag → name",name2flag:"Name → flag",mix:"Mixed",flags:"Flags",all:"All",onlyCountries:"Countries only",onlyTerr:"Territories and regions only",count:"Number of questions",allN:"All",play:"Play!",settingsBtn:"⚙ Settings",best:"Best score with these settings: ",question:"Question",streak:"Streak",points:"Points",whereFlag:"Where is this flag from?",whichFlag:"Which one is the flag of…",next:"Next ➜",results:"See results",correct:"Correct!",streakOf:"streak of",timeUp:"⏰ Time's up! ",wrong:"Wrong. ",was:"It was: ",tapHint:"Click anywhere to continue",correctL:"correct",wrongL:"wrong / timed out",bestStreak:"best streak",review:"To review",again:"Play again",menu:"Menu",accuracy:"% correct",perfect:" · Perfect! 🏆",excellent:" · Excellent!",good:" · Good!",keep:" · Keep practicing!",record:" · New record!",youAnswered:"You answered: ",noAnswer:"No answer (time)",paused:"Paused",resume:"Resume",settings:"Settings",mainMenu:"Go to main menu",volume:"Volume",mute:"Mute",language:"Language",timePerQ:"Time per question (multiple choice)",noLimit:"No limit",theme:"Theme",dark:"Dark",light:"Light",fullscreen:"Fullscreen",resetRecords:"Reset records",confirmReset:"Delete all saved records?",recordsReset:"Records deleted",close:"Close",back:"Back to main menu",pause:"Pause",listBtn:"🗺️ Country list",listTitle:"Countries and territories",search:"Search…",shown:"flags",lives:"Lives",lost:"💔 You lost!",lostSub:"You made 5 mistakes and ran out of lives.",mode:"Game mode",modeOpts:"Multiple choice",modeMap:"🗺️ Map",name2map:"Name → map",flag2map:"Flag → map",region:"Region",rWorld:"🌍 Whole world",rAf:"Africa",rAm:"Americas",rAs:"Asia",rEu:"Europe",rOc:"Oceania",mapTime:"Time per country on the map",whereIs:"Where is…",whereFlagMap:"Where is the place with this flag?",youClicked:"You picked: ",mapHint:"Drag with the mouse or use the arrow keys to move · wheel or +/− to zoom",mapNext:"Enter, Space or “Next” to continue · hover over the map to see names",zoomIn:"Zoom in (+)",zoomOut:"Zoom out (−)",zoomHome:"Show the whole region (0)"},
+ pt:{title:"🌍 Bandeiras do Mundo",sub:"248 bandeiras: países, territórios e regiões especiais",qtype:"Tipo de pergunta",flag2name:"Bandeira → nome",name2flag:"Nome → bandeira",mix:"Misto",flags:"Bandeiras",all:"Todas",onlyCountries:"Só países",onlyTerr:"Só territórios e regiões",count:"Número de perguntas",allN:"Todas",play:"Jogar!",settingsBtn:"⚙ Configurações",best:"Melhor pontuação com esta configuração: ",question:"Pergunta",streak:"Sequência",points:"Pontos",whereFlag:"De onde é esta bandeira?",whichFlag:"Qual é a bandeira de…",next:"Próxima ➜",results:"Ver resultados",correct:"Correto!",streakOf:"sequência de",timeUp:"⏰ Acabou o tempo! ",wrong:"Errado. ",was:"Era: ",tapHint:"Clique em qualquer lugar para continuar",correctL:"corretas",wrongL:"erradas / tempo",bestStreak:"melhor sequência",review:"Para revisar",again:"Jogar de novo",menu:"Menu",accuracy:"% de acertos",perfect:" · Perfeito! 🏆",excellent:" · Excelente!",good:" · Bom!",keep:" · Continue praticando!",record:" · Novo recorde!",youAnswered:"Você respondeu: ",noAnswer:"Sem resposta (tempo)",paused:"Pausa",resume:"Continuar",settings:"Configurações",mainMenu:"Ir ao menu principal",volume:"Volume",mute:"Silenciar",language:"Idioma",timePerQ:"Tempo por pergunta (alternativas)",noLimit:"Sem limite",theme:"Tema",dark:"Escuro",light:"Claro",fullscreen:"Tela cheia",resetRecords:"Apagar recordes",confirmReset:"Apagar todos os recordes salvos?",recordsReset:"Recordes apagados",close:"Fechar",back:"Voltar ao menu principal",pause:"Pausar",listBtn:"🗺️ Lista de países",listTitle:"Países e territórios",search:"Buscar…",shown:"bandeiras",lives:"Vidas",lost:"💔 Você perdeu!",lostSub:"Você errou 5 vezes e ficou sem vidas.",mode:"Modo de jogo",modeOpts:"Alternativas",modeMap:"🗺️ Mapa",name2map:"Nome → mapa",flag2map:"Bandeira → mapa",region:"Região",rWorld:"🌍 Mundo inteiro",rAf:"África",rAm:"América",rAs:"Ásia",rEu:"Europa",rOc:"Oceania",mapTime:"Tempo por país no mapa",whereIs:"Onde fica…",whereFlagMap:"Onde fica o lugar desta bandeira?",youClicked:"Você marcou: ",mapHint:"Arraste com o mouse ou use as setas para se mover · roda ou +/− para aproximar",mapNext:"Enter, Espaço ou “Próxima” para continuar · passe o mouse pelo mapa para ver os nomes",zoomIn:"Aproximar (+)",zoomOut:"Afastar (−)",zoomHome:"Ver a região inteira (0)"}
+};
+const OWN = {
+ en:{"Reino Unido":"United Kingdom","Tratado Antártico":"Antarctic Treaty","EE. UU.":"USA","Países Bajos":"Netherlands","Finlandia":"Finland","Francia":"France","Australia":"Australia","Nueva Zelanda":"New Zealand","territorio en disputa":"disputed territory","Reino Unido / reclamado por Argentina":"United Kingdom / claimed by Argentina","Dinamarca":"Denmark","Corona británica":"British Crown","China":"China"},
+ pt:{"Reino Unido":"Reino Unido","Tratado Antártico":"Tratado da Antártida","EE. UU.":"EUA","Países Bajos":"Países Baixos","Finlandia":"Finlândia","Francia":"França","Australia":"Austrália","Nueva Zelanda":"Nova Zelândia","territorio en disputa":"território disputado","Reino Unido / reclamado por Argentina":"Reino Unido / reivindicado pela Argentina","Dinamarca":"Dinamarca","Corona británica":"Coroa Britânica","China":"China"}
+};
+const SPECIAL = {
+ en:{"gb-eng":"England","gb-nir":"Northern Ireland","gb-sct":"Scotland","gb-wls":"Wales",nr:"Naoero (Nauru)"},
+ pt:{"gb-eng":"Inglaterra","gb-nir":"Irlanda do Norte","gb-sct":"Escócia","gb-wls":"País de Gales",nr:"Naoero (Nauru)"}
+};
+// En pantallas táctiles se usa la versión «…T» del texto si existe (toca en vez de clic, dedos en vez de mouse)
+const TOUCH = matchMedia("(pointer:coarse)").matches;
+const TT = {
+  es:{tapHintT:"Toca en cualquier parte para continuar",mapHintT:"Arrastra con un dedo para moverte · dos dedos o +/− para acercar",mapNextT:"Toca «Siguiente» para continuar · toca el mapa para ver los nombres"},
+  en:{tapHintT:"Tap anywhere to continue",mapHintT:"Drag with one finger to move · two fingers or +/− to zoom",mapNextT:"Tap “Next” to continue · tap the map to see names"},
+  pt:{tapHintT:"Toque em qualquer lugar para continuar",mapHintT:"Arraste com um dedo para se mover · dois dedos ou +/− para aproximar",mapNextT:"Toque em “Próxima” para continuar · toque no mapa para ver os nomes"}};
+const t0 = k => (T[S.lang]||T.es)[k] ?? T.es[k];
+const t = k => (TOUCH && (TT[S.lang]||TT.es)[k+"T"]) || t0(k);
+const nameCache = {};
+function nm(code){
+  const L = S.lang; if (L==="es" || !T[L]) return NAMES[code];
+  const key = L+":"+code; if (nameCache[key]) return nameCache[key];
+  let n = SPECIAL[L] && SPECIAL[L][code];
+  if (!n){ try{ n = new Intl.DisplayNames([L],{type:"region"}).of(code.toUpperCase()); }catch(e){} }
+  if (!n || n.toUpperCase()===code.toUpperCase()) n = NAMES[code];
+  return nameCache[key] = n;
+}
+function owner(code){ const o = TERR[code]; if (!o) return ""; return S.lang==="es" ? o : ((OWN[S.lang]||{})[o] || o); }
+
+const norm = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+const MW = MAPA.W, MH = MAPA.H, MR = 18000/Math.PI;
+const mY = lat => { lat = Math.max(-84, Math.min(84, lat)); return 1.25*Math.log(Math.tan(Math.PI/4 + 0.4*lat*Math.PI/180))*MR; };
+const MYTOP = mY(84);
+
+// ---------- TEXTOS DE LAS FUNCIONES NUEVAS ----------
+const T2 = {
+ es:{modeSil:"👤 Silueta",modeWrite:"⌨️ Escribir",modeGloble:"🔥 Frío o caliente",modeNameAll:"📝 Nombrar todos",
+  about:"Pregunta sobre",aFlags:"Banderas",aCaps:"🏛️ Capitales",
+  sil2name:"Silueta → nombre",sil2flag:"Silueta → bandera",map2name:"Mapa → nombre",map2flag:"Mapa → bandera",
+  c2cap:"País → capital",cap2c:"Capital → país",flagW:"Bandera → escribir país",c2capW:"País → escribir capital",cap2cW:"Capital → escribir país",
+  format:"Formato",fNormal:"Normal (5 vidas)",fCrono:"⏱️ Contrarreloj 60 s",fSudden:"💀 Muerte súbita",fStudy:"📖 Estudio",
+  difficulty:"Dificultad",dEasy:"Fácil",dNormal:"Normal",dHard:"Difícil (6 opciones)",
+  nameTime:"Tiempo para nombrar todos",reviewBtn:"🔁 Repasar mis errores",statsBtn:"📊 Estadísticas y logros",
+  whichMarked:"¿Qué lugar está marcado en el mapa?",whichSil:"¿De qué lugar es esta silueta?",capOf:"¿Cuál es la capital de…",countryOfCap:"¿De qué lugar es capital…",
+  writeFlag:"Escribe el nombre del lugar de esta bandera",writeCap:"Escribe la capital de…",writeCountry:"Escribe el lugar cuya capital es…",
+  typeHere:"Escribe aquí…",found:"Encontrados",giveUp:"Me rindo",missingL:"faltaron",
+  nameAllQ:"Nombra todos los lugares que puedas",nameAllHint:"Se aceptan solos al escribirlos bien (no importan tildes ni mayúsculas) · puedes mover el mapa con el mouse",
+  globleQ:"Adivina el lugar secreto",tapFlag:"Clic para ver u ocultar la bandera",globleHint:"Escribe un país: mientras más rojo, más cerca del secreto · 0 km = limita con él",
+  guesses:"Intentos",globleWin:"🎯 ¡Lo encontraste en {n} intentos! Era: ",globleLose:"Te rendiste. Era: ",nameAllEnd:"Nombraste {a} de {b}",
+  invHint:"Elige una opción (teclas 1–{n}) · puedes mover el mapa",
+  statsTitle:"📊 Mis estadísticas",sFlags:"Banderas",sMap:"Mapa",sCaps:"Capitales",sAnswered:"respuestas",sPct:"de aciertos",sKnown:"lugares jugados",
+  worst:"Las que más te cuestan",noStats:"Todavía no hay datos aquí: juega una partida.",
+  legend:"Verde: la dominas · Amarillo: a veces · Rojo: te cuesta · Gris: sin jugar",
+  achTitle:"🏆 Logros",achUnlocked:"🏆 ¡Logro desbloqueado!",resetStats:"Borrar estadísticas, logros y racha",confirmResetStats:"¿Borrar todas tus estadísticas, logros y racha de días?",
+  dayStreak:"🔥 Racha de {n} días seguidos jugando",dayStreak1:"🔥 Jugaste hoy · ¡vuelve mañana para empezar una racha!",
+  reviewEmpty:"🔁 Sin errores para repasar",lostSudden:"Un error y se acabó la partida.",
+  help:"Cómo se juega (tutorial)",helpTip:"¿Primera vez? Toca ? para aprender a jugar",
+  tPrev:"Atrás",tNext:"Siguiente",tExit:"Salir",tDone:"¡Listo!",tWaiting:"👉 Hazlo para seguir"},
+ en:{modeSil:"👤 Silhouette",modeWrite:"⌨️ Type",modeGloble:"🔥 Hot or cold",modeNameAll:"📝 Name them all",
+  about:"Ask about",aFlags:"Flags",aCaps:"🏛️ Capitals",
+  sil2name:"Silhouette → name",sil2flag:"Silhouette → flag",map2name:"Map → name",map2flag:"Map → flag",
+  c2cap:"Country → capital",cap2c:"Capital → country",flagW:"Flag → type country",c2capW:"Country → type capital",cap2cW:"Capital → type country",
+  format:"Format",fNormal:"Normal (5 lives)",fCrono:"⏱️ Time attack 60 s",fSudden:"💀 Sudden death",fStudy:"📖 Study",
+  difficulty:"Difficulty",dEasy:"Easy",dNormal:"Normal",dHard:"Hard (6 options)",
+  nameTime:"Time to name them all",reviewBtn:"🔁 Review my mistakes",statsBtn:"📊 Stats and achievements",
+  whichMarked:"Which place is highlighted on the map?",whichSil:"Which place has this silhouette?",capOf:"What is the capital of…",countryOfCap:"Which place has the capital…",
+  writeFlag:"Type the name of the place with this flag",writeCap:"Type the capital of…",writeCountry:"Type the place whose capital is…",
+  typeHere:"Type here…",found:"Found",giveUp:"Give up",missingL:"missing",
+  nameAllQ:"Name as many places as you can",nameAllHint:"Answers are accepted as soon as they're spelled right (accents and case don't matter) · drag the map to move",
+  globleQ:"Guess the secret place",tapFlag:"Click to show or hide the flag",globleHint:"Type a country: the redder, the closer to the secret · 0 km = it borders it",
+  guesses:"Guesses",globleWin:"🎯 You found it in {n} guesses! It was: ",globleLose:"You gave up. It was: ",nameAllEnd:"You named {a} of {b}",
+  invHint:"Pick an option (keys 1–{n}) · you can move the map",
+  statsTitle:"📊 My stats",sFlags:"Flags",sMap:"Map",sCaps:"Capitals",sAnswered:"answers",sPct:"correct",sKnown:"places played",
+  worst:"The ones you struggle with",noStats:"No data here yet: play a game.",
+  legend:"Green: mastered · Yellow: sometimes · Red: struggling · Gray: not played",
+  achTitle:"🏆 Achievements",achUnlocked:"🏆 Achievement unlocked!",resetStats:"Reset stats, achievements and streak",confirmResetStats:"Delete all your stats, achievements and day streak?",
+  dayStreak:"🔥 {n}-day playing streak",dayStreak1:"🔥 You played today · come back tomorrow to start a streak!",
+  reviewEmpty:"🔁 No mistakes to review",lostSudden:"One mistake and the game is over.",
+  help:"How to play (tutorial)",helpTip:"First time? Tap ? to learn how to play",
+  tPrev:"Back",tNext:"Next",tExit:"Exit",tDone:"Done!",tWaiting:"👉 Do it to continue"},
+ pt:{modeSil:"👤 Silhueta",modeWrite:"⌨️ Escrever",modeGloble:"🔥 Quente ou frio",modeNameAll:"📝 Nomear todos",
+  about:"Pergunta sobre",aFlags:"Bandeiras",aCaps:"🏛️ Capitais",
+  sil2name:"Silhueta → nome",sil2flag:"Silhueta → bandeira",map2name:"Mapa → nome",map2flag:"Mapa → bandeira",
+  c2cap:"País → capital",cap2c:"Capital → país",flagW:"Bandeira → escrever país",c2capW:"País → escrever capital",cap2cW:"Capital → escrever país",
+  format:"Formato",fNormal:"Normal (5 vidas)",fCrono:"⏱️ Contra o relógio 60 s",fSudden:"💀 Morte súbita",fStudy:"📖 Estudo",
+  difficulty:"Dificuldade",dEasy:"Fácil",dNormal:"Normal",dHard:"Difícil (6 opções)",
+  nameTime:"Tempo para nomear todos",reviewBtn:"🔁 Revisar meus erros",statsBtn:"📊 Estatísticas e conquistas",
+  whichMarked:"Qual lugar está marcado no mapa?",whichSil:"De qual lugar é esta silhueta?",capOf:"Qual é a capital de…",countryOfCap:"De qual lugar é a capital…",
+  writeFlag:"Escreva o nome do lugar desta bandeira",writeCap:"Escreva a capital de…",writeCountry:"Escreva o lugar cuja capital é…",
+  typeHere:"Escreva aqui…",found:"Encontrados",giveUp:"Desisto",missingL:"faltaram",
+  nameAllQ:"Nomeie todos os lugares que puder",nameAllHint:"As respostas são aceitas assim que escritas corretamente (acentos e maiúsculas não importam) · arraste o mapa para se mover",
+  globleQ:"Adivinhe o lugar secreto",tapFlag:"Clique para ver ou ocultar a bandeira",globleHint:"Escreva um país: quanto mais vermelho, mais perto do segredo · 0 km = faz fronteira",
+  guesses:"Tentativas",globleWin:"🎯 Você encontrou em {n} tentativas! Era: ",globleLose:"Você desistiu. Era: ",nameAllEnd:"Você nomeou {a} de {b}",
+  invHint:"Escolha uma opção (teclas 1–{n}) · você pode mover o mapa",
+  statsTitle:"📊 Minhas estatísticas",sFlags:"Bandeiras",sMap:"Mapa",sCaps:"Capitais",sAnswered:"respostas",sPct:"de acertos",sKnown:"lugares jogados",
+  worst:"As que você mais erra",noStats:"Ainda não há dados aqui: jogue uma partida.",
+  legend:"Verde: domina · Amarelo: às vezes · Vermelho: difícil · Cinza: não jogado",
+  achTitle:"🏆 Conquistas",achUnlocked:"🏆 Conquista desbloqueada!",resetStats:"Apagar estatísticas, conquistas e sequência",confirmResetStats:"Apagar todas as suas estatísticas, conquistas e sequência de dias?",
+  dayStreak:"🔥 Sequência de {n} dias seguidos jogando",dayStreak1:"🔥 Você jogou hoje · volte amanhã para começar uma sequência!",
+  reviewEmpty:"🔁 Sem erros para revisar",lostSudden:"Um erro e acabou a partida.",
+  help:"Como jogar (tutorial)",helpTip:"Primeira vez? Toque em ? para aprender a jogar",
+  tPrev:"Voltar",tNext:"Próximo",tExit:"Sair",tDone:"Pronto!",tWaiting:"👉 Faça isso para continuar"}
+};
+Object.keys(T2).forEach(L => Object.assign(T[L], T2[L]));
+const tf = (k, o) => t(k).replace(/\{(\w+)\}/g, (_, x) => o[x]);
+
+// Nombre en un idioma dado (nm usa el idioma activo)
+function nmIn(code, L){
+  if (L==="es" || !T[L]) return NAMES[code];
+  const key = L+":"+code; if (nameCache[key]) return nameCache[key];
+  let n = SPECIAL[L] && SPECIAL[L][code];
+  if (!n){ try{ n = new Intl.DisplayNames([L],{type:"region"}).of(code.toUpperCase()); }catch(e){} }
+  if (!n || n.toUpperCase()===code.toUpperCase()) n = NAMES[code];
+  return nameCache[key] = n;
+}
+nm = code => nmIn(code, S.lang);
+
+// ---------- CAPITALES (capitales.js) ----------
+const HAS_CAPS = typeof CAPITALS!=="undefined";
+const capList = (code, L=S.lang) => HAS_CAPS ? (((CAPITALS[L]||CAPITALS.es)[code]) || "").split("|").filter(Boolean) : [];
+const capName = code => capList(code)[0] || "";
+const hasCap = code => !!capName(code) && code!=="gb-eng";   // Londres ya es la de Reino Unido
+
+// ---------- RESPUESTAS ESCRITAS ----------
+const clean = s => norm(s).replace(/['’`´.]/g,"").replace(/[^a-z0-9]+/g," ").trim();
+// Otras formas de escribir algunos nombres (en minúsculas y sin tildes)
+const ALIAS = {us:"eeuu|ee uu|usa|eua|estados unidos de america|united states of america",gb:"uk|gran bretana|great britain|britain|gra bretanha",
+ nl:"holanda|holland",mm:"birmania|burma|birmania myanmar",ci:"cote d ivoire|ivory coast",cz:"chequia|czechia",sz:"suazilandia|swaziland|eswatini",
+ mk:"macedonia",cd:"rdc|rd congo|congo kinshasa|drc",cg:"congo|congo brazzaville",kr:"corea",tl:"timor leste|east timor",va:"vaticano|vatican|santa sede",
+ bq:"bonaire|caribe neerlandes",nr:"nauru|naoero",cv:"cape verde",tr:"turkiye",ae:"emiratos|eau|uae|emiratos arabes",sa:"arabia",
+ fk:"malvinas|falklands|falkland islands|islas falkland",gs:"georgias del sur|south georgia",sh:"santa elena|saint helena",do:"dominicana|republica dominicana",
+ cf:"centroafricana|rca",vn:"viet nam",ba:"bosnia",tt:"trinidad",ag:"antigua",kn:"san cristobal|saint kitts|st kitts",vc:"san vicente|saint vincent|st vincent",
+ st:"santo tome|sao tome",pg:"papua|png",lc:"st lucia",ps:"palestine",ru:"russia",ir:"iran",sy:"syria",la:"laos",
+ "gb-eng":"england","gb-sct":"scotland","gb-wls":"wales|pais de gales","gb-nir":"irlanda del norte|northern ireland",fm:"micronesia",
+ bn:"brunei",gw:"guinea bissau",tw:"taiwan|formosa",mo:"macau",hk:"hongkong",pm:"san pedro|saint pierre",wf:"wallis",io:"chagos",tf:"tierras australes",
+ sx:"san martin|saint martin",bl:"san bartolome|saint barthelemy",ky:"caiman|cayman",vg:"virgenes britanicas",vi:"virgenes estadounidenses|islas virgenes",
+ mp:"marianas",as:"samoa americana",cc:"cocos|keeling",cx:"navidad|christmas island",nf:"norfolk",pn:"pitcairn",gl:"greenland"};
+let NAMEIDX = null, CAPIDX = null;
+function buildIdx(){
+  NAMEIDX = new Map(); CAPIDX = new Map();
+  const addN = (s, c) => { const k = clean(s); if (k && !NAMEIDX.has(k)) NAMEIDX.set(k, c); };
+  ALL.forEach(c => ["es","en","pt"].forEach(L => {
+    const n = nmIn(c, L); addN(n, c);
+    const m = n.match(/^(.*?)\s*\((.*)\)$/); if (m){ addN(m[1], c); addN(m[2], c); }
+  }));
+  Object.entries(ALIAS).forEach(([c, l]) => l.split("|").forEach(a => addN(a, c)));
+  if (HAS_CAPS) ["es","en","pt"].forEach(L => ALL.forEach(c => { if (!hasCap(c)) return; capList(c, L).forEach(cap => {
+    const k = clean(cap); const a = CAPIDX.get(k) || []; if (!a.includes(c)) a.push(c); CAPIDX.set(k, a);
+  }); }));
+}
+const lookupCountry = q => { if (!NAMEIDX) buildIdx(); return NAMEIDX.get(q) || null; };
+const lookupCapital = q => { if (!CAPIDX) buildIdx(); return CAPIDX.get(q) || null; };
+const sugCache = {};
+function suggestions(source, q){
+  const key = source+":"+S.lang;
+  if (!sugCache[key]){
+    const seen = new Set(), list = [];
+    if (source==="capital") ALL.forEach(c => { if (!hasCap(c)) return; capList(c).forEach(cap => { const k = clean(cap); if (!seen.has(k)){ seen.add(k); list.push({label:cap, key:k}); } }); });
+    else ALL.forEach(c => list.push({label:nm(c), key:clean(nm(c))}));
+    sugCache[key] = list;
+  }
+  const res = [];
+  for (const it of sugCache[key]){ const i = it.key.indexOf(q); if (i<0) continue; res.push([i===0 ? 0 : (it.key.includes(" "+q) ? 1 : 2), it]); }
+  return res.sort((a,b) => a[0]-b[0] || a[1].label.localeCompare(b[1].label, S.lang)).slice(0,7).map(x => x[1]);
+}
+function shake(x){ x.classList.remove("shake"); void x.offsetWidth; x.classList.add("shake"); }
+const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt!=null) e.textContent = txt; return e; };
+
+// Campo para escribir respuestas, con sugerencias opcionales
+// onPick(texto limpio) devuelve false si no reconoce la respuesta (el campo tiembla)
+function makeAsk({source="country", suggest=true, onPick, onType}){
+  const box = el("div","askbox"), inp = el("input","search answer"), list = el("div","sugg hidden");
+  inp.type = "text"; inp.autocomplete = "off"; inp.spellcheck = false; inp.placeholder = t("typeHere");
+  box.append(inp, list);
+  let items = [], sel = -1;
+  const render = () => {
+    list.innerHTML = "";
+    items.forEach((it,i) => { const d = el("div", i===sel ? "on" : "", it.label); d.dataset.i = i; list.appendChild(d); });
+    list.classList.toggle("hidden", !items.length);
+  };
+  const close = () => { items = []; sel = -1; render(); };
+  inp.addEventListener("input", () => {
+    const q = clean(inp.value);
+    if (onType && onType(q)){ inp.value = ""; close(); return; }
+    if (!suggest || q.length<2){ close(); return; }
+    items = suggestions(source, q); sel = items.length ? 0 : -1; render();
+  });
+  const submit = () => {
+    const q = clean(inp.value); if (!q) return;
+    const exact = source==="capital" ? lookupCapital(q) : lookupCountry(q);
+    const val = exact ? q : (items[sel] ? items[sel].key : null);
+    if (!val || onPick(val)===false){ shake(inp); return; }
+    inp.value = ""; close();
+  };
+  inp.addEventListener("keydown", e => {
+    if (e.key==="ArrowDown" || e.key==="ArrowUp"){ e.preventDefault(); if (items.length){ sel = (sel + (e.key==="ArrowDown" ? 1 : -1) + items.length) % items.length; render(); } }
+    else if (e.key==="Enter"){ e.preventDefault(); e.stopPropagation(); submit(); }
+    else if (e.key==="Escape" && items.length){ e.stopPropagation(); close(); }
+  });
+  // Con mouse se elige al apretar. En el teléfono se elige con un toque (al soltar sin deslizar), así la lista se puede recorrer.
+  const pick = d => { sel = +d.dataset.i; inp.value = items[sel].label; submit(); };
+  list.addEventListener("pointerdown", e => { const d = e.target.closest("[data-i]"); if (d && e.pointerType==="mouse"){ e.preventDefault(); pick(d); } });
+  list.addEventListener("mousedown", e => e.preventDefault());   // que el campo no pierda el foco (ni se cierre el teclado)
+  list.addEventListener("click", e => { const d = e.target.closest("[data-i]"); if (d && list.contains(d)) pick(d); });
+  inp.addEventListener("blur", () => setTimeout(close, 150));
+  return {box, inp};
+}
+
+// ---------- GEOMETRÍA: centros, distancias y siluetas (de mapa.js) ----------
+const unY = y => (Math.atan(Math.exp((MYTOP - y)/MR/1.25)) - Math.PI/4)/0.4*180/Math.PI;
+const unX = x => x/100 - 180;
+const GBP = ["gb-eng","gb-sct","gb-wls","gb-nir"];
+const partsOf = c => c==="gb" ? GBP : [c];
+function bboxOf(code){
+  let b = null;
+  partsOf(code).forEach(p => { const q = MAPA.bbox[p]; if (!q) return; b = b ? [Math.min(b[0],q[0]), Math.min(b[1],q[1]), Math.max(b[2],q[2]), Math.max(b[3],q[3])] : q.slice(); });
+  return b;
+}
+const toV = (lon, lat) => { lon *= Math.PI/180; lat *= Math.PI/180; return [Math.cos(lat)*Math.cos(lon), Math.cos(lat)*Math.sin(lon), Math.sin(lat)]; };
+const CEN = {};
+function center(code){
+  if (CEN[code]) return CEN[code];
+  const b = bboxOf(code); if (!b) return CEN[code] = [0,0,1];
+  return CEN[code] = toV(unX((b[0]+b[2])/2), unY((b[1]+b[3])/2));
+}
+const dot = (p, q) => p[0]*q[0] + p[1]*q[1] + p[2]*q[2];
+const PTS = {};
+function geoPts(code){
+  if (PTS[code]) return PTS[code];
+  const arr = [];
+  partsOf(code).forEach(p => {
+    const d = MAPA.paths[p]; if (d) d.split("z").forEach(r => {
+      const n = r.match(/-?\d+/g); if (!n) return;
+      let x = +n[0], y = +n[1]; arr.push([x,y]);
+      for (let i=2; i+1<n.length; i+=2){ x += +n[i]; y += +n[i+1]; arr.push([x,y]); }
+    });
+    if (MAPA.marks[p]) arr.push(MAPA.marks[p]);
+  });
+  const step = Math.max(1, Math.ceil(arr.length/350)), out = [];
+  for (let i=0; i<arr.length; i+=step) out.push(toV(unX(arr[i][0]), unY(arr[i][1])));
+  return PTS[code] = out;
+}
+// Distancia mínima entre las fronteras de dos lugares, en km (0 = se tocan en el mapa).
+// Sale de distancias.js (precalculada y exacta); si falta ese archivo, se estima con el mapa.
+const DIDX = typeof DIST!=="undefined" ? Object.fromEntries(DIST.codes.map((c,i) => [c,i])) : null;
+function borderKm(a, b){
+  if (a===b) return 0;
+  if (DIDX && a in DIDX && b in DIDX){
+    let i = DIDX[a], j = DIDX[b]; if (i>j) [i,j] = [j,i];
+    const n = DIST.codes.length;
+    return DIST.km[i*n - i*(i+1)/2 + (j-i-1)];
+  }
+  const A = geoPts(a), B = geoPts(b); let best = -2;
+  for (const p of A) for (const q of B){ const d = dot(p,q); if (d>best) best = d; }
+  const km = Math.acos(Math.min(1, best))*6371;
+  return km < 5 ? 0 : Math.round(km);
+}
+function silSvg(code){
+  const NS = "http://www.w3.org/2000/svg", svg = document.createElementNS(NS, "svg"), b = bboxOf(code);
+  const pad = Math.max(b[2]-b[0], b[3]-b[1])*.08;
+  svg.setAttribute("class", "sil"); svg.setAttribute("viewBox", `${b[0]-pad} ${b[1]-pad} ${b[2]-b[0]+2*pad} ${b[3]-b[1]+2*pad}`);
+  partsOf(code).forEach(p => { const path = document.createElementNS(NS, "path"); path.setAttribute("d", MAPA.paths[p]); svg.appendChild(path); });
+  return svg;
+}
+// Escala de calor para "Frío o caliente": rojo oscuro (cerca) → crema (lejos)
+function heat(km){
+  const x = Math.min(1, Math.sqrt(km/7000));
+  const st = [[0,[127,0,0]],[.25,[215,48,31]],[.5,[252,141,89]],[.75,[253,212,158]],[1,[255,247,236]]];
+  for (let i=1; i<st.length; i++) if (x <= st[i][0]){
+    const [a, ca] = st[i-1], [b, cb] = st[i], k = (x-a)/(b-a);
+    return `rgb(${ca.map((v,j) => Math.round(v + (cb[j]-v)*k)).join(",")})`;
+  }
+  return "rgb(255,247,236)";
+}
+
+// ---------- ALTERNATIVAS ----------
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+// Banderas parecidas: grupos muy parecidos > parecidas por imagen > grupos amplios
+function similar(code, k=3){
+  const score = {};
+  const add = (x, s) => { if (x!==code && NAMES[x]) score[x] = (score[x]||0) + s; };
+  CLUSTERS.forEach(g => { if (g.includes(code)) g.forEach(x => add(x, 22 - g.length*2)); });
+  (NEAR[code]||[]).forEach((x,i) => add(x, 8 - i));
+  GROUPS.forEach(g => { if (g.includes(code)) g.forEach(x => add(x, 3)); });
+  const picks = Object.keys(score).map(x => [x, score[x] + Math.random()*1.5]).sort((a,b) => b[1]-a[1]).slice(0,k).map(p => p[0]);
+  while (picks.length<k){ const r = ALL[Math.floor(Math.random()*ALL.length)]; if (r!==code && !picks.includes(r)) picks.push(r); }
+  return picks;
+}
+const gbClash = (a, b) => (a==="gb" && GBP.includes(b)) || (b==="gb" && GBP.includes(a));
+// kind: "flag" (parecido de banderas), "geo" (lugares cercanos) o "cap" (capitales cercanas)
+function distractors(code, kind){
+  const k = cfg.dif==="hard" ? 5 : 3;
+  const okAlt = c => c!==code && !gbClash(c, code) && c!=="aq" && (kind!=="cap" || (hasCap(c) && capName(c)!==capName(code)));
+  if (kind==="flag" && cfg.dif!=="easy") return similar(code, k);
+  let cand = ALL.filter(c => okAlt(c) && inReg(c, cfg.reg)); if (cand.length < k+2) cand = ALL.filter(okAlt);
+  if (cfg.dif==="easy") return shuffle(cand).slice(0, k);
+  const c0 = center(code);
+  const near = cand.map(c => [c, -dot(c0, center(c))]).sort((a,b) => a[1]-b[1]).map(x => x[0]);
+  return shuffle(near.slice(0, cfg.dif==="hard" ? k+2 : 10)).slice(0, k);
+}
+
+// ---------- SONIDO ----------
+let actx;
+function beep(freq, dur, type="sine", vol=.15){
+  if (S.muted || S.vol<=0) return;
+  try{
+    actx = actx || new (window.AudioContext||window.webkitAudioContext)();
+    const o=actx.createOscillator(), g=actx.createGain();
+    o.type=type; o.frequency.value=freq; g.gain.value=vol*S.vol/.7;
+    o.connect(g); g.connect(actx.destination);
+    g.gain.exponentialRampToValueAtTime(.0001, actx.currentTime+dur);
+    o.start(); o.stop(actx.currentTime+dur);
+  }catch(e){}
+}
+const sOk = () => { beep(660,.12); setTimeout(()=>beep(990,.18),110); };
+const sBad = () => beep(180,.35,"sawtooth",.1);
+const sTick = () => beep(1200,.05,"square",.04);
+const sPop = () => beep(880,.08,"triangle",.1);
+const sFanfare = () => [523,659,784,1047].forEach((f,i) => setTimeout(() => beep(f,.16,"triangle",.12), i*110));
+
+// ---------- CONFIGURACIÓN DEL MENÚ ----------
+const cfg = {modo:"opts", sobre:"flags", tipo:"name", formato:"normal", dif:"normal", set:"all", n:"20", reg:"world"};
+if (S.nameTime===undefined) S.nameTime = 10;
+const TIPOS = {
+  "opts-flags":[["name","name2flag"],["flag","flag2name"],["mix","mix"]],
+  "opts-caps":[["c2cap","c2cap"],["cap2c","cap2c"],["mix","mix"]],
+  "map-flags":[["name","name2map"],["flag","flag2map"],["map2name","map2name"],["map2flag","map2flag"],["mix","mix"]],
+  "sil-flags":[["name","sil2name"],["flag","sil2flag"],["mix","mix"]],
+  "write-flags":[["flagW","flagW"]],
+  "write-caps":[["c2capW","c2capW"],["cap2cW","cap2cW"],["mix","mix"]]
+};
+const sobreOf = () => (HAS_CAPS && ["opts","write"].includes(cfg.modo) && cfg.sobre==="caps") ? "caps" : "flags";
+const tipos = () => TIPOS[cfg.modo+"-"+sobreOf()] || [];
+const loopMode = m => ["opts","map","sil","write"].includes(m);
+// Qué opciones del menú se ven en cada modo
+const SHOWN = {gSobre:["opts","write"], gTipo:["opts","map","sil","write"], gFormato:["opts","map","sil","write"], gDif:["opts","map","sil"],
+  gCount:["opts","map","sil","write"], gTime:["opts","sil"], gMapTime:["map","write"], gNameTime:["nameall"]};
+function syncMode(){
+  const tl = tipos();
+  if (tl.length && !tl.some(x => x[0]===cfg.tipo)) cfg.tipo = tl[0][0];
+  const box = $("tipoChips"); box.innerHTML = "";
+  tl.forEach(([v,k]) => { const b = el("button", "chip"+(v===cfg.tipo ? " on" : ""), t(k)); b.dataset.v = v; box.appendChild(b); });
+  Object.entries(SHOWN).forEach(([id, modes]) => {
+    let on = modes.includes(cfg.modo);
+    if ((id==="gTime"||id==="gMapTime") && ["crono","study"].includes(cfg.formato)) on = false;
+    if (id==="gCount" && cfg.formato==="crono") on = false;
+    if (id==="gSobre" && !HAS_CAPS) on = false;
+    $(id).classList.toggle("hidden", !on);
+  });
+  refreshMenu();
+}
+
+// ---------- ESTADÍSTICAS POR BANDERA ----------
+let STATS = {}; try{ STATS = JSON.parse(store.get("banderas-stats")||"{}"); }catch(e){}
+const saveStats = () => store.set("banderas-stats", JSON.stringify(STATS));
+// cat: f = reconocer banderas, m = ubicar en el mapa (mapa, silueta, nombrar todos), c = capitales
+const catOf = (modo, sobre) => sobre==="caps" ? "c" : (["map","sil","nameall","globle"].includes(modo) ? "m" : "f");
+function recStat(cat, code, right){
+  if (G.tutorial || !code) return;
+  const s = STATS[code] = STATS[code] || {}, a = s[cat] = s[cat] || [0,0,0];
+  if (right) a[0]++; else { a[1]++; a[2] = Date.now(); }
+  saveStats();
+}
+// Las que más fallas primero (con un empujón a las falladas en los últimos 3 días)
+function weakList(cat){
+  return Object.entries(STATS).map(([c,s]) => {
+    const a = s[cat]; if (!a || !a[1] || !NAMES[c]) return null;
+    const w = a[1]*2 - a[0] + (Date.now()-a[2] < 3*864e5 ? 2 : 0);
+    return w>0 ? [c,w] : null;
+  }).filter(Boolean).sort((x,y) => y[1]-x[1]).map(x => x[0]);
+}
+const reviewPool = () => loopMode(cfg.modo) ? weakList(catOf(cfg.modo, sobreOf())).filter(validFor) : [];
+function refreshMenu(){
+  const n = reviewPool().length, b = $("reviewBtn");
+  b.disabled = !n; b.textContent = n ? t("reviewBtn")+" ("+n+")" : t("reviewEmpty");
+  const d = DAYS.streak && DAYS.last===today() ? DAYS.streak : (DAYS.last===yesterday() ? DAYS.streak : 0);
+  $("dayStreak").textContent = d>=2 ? tf("dayStreak",{n:d}) : (d===1 && DAYS.last===today() ? t("dayStreak1") : "");
+  showBest();
+}
+
+// ---------- RACHA DE DÍAS ----------
+const dayStr = d => d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const today = () => dayStr(new Date());
+const yesterday = () => { const d = new Date(); d.setDate(d.getDate()-1); return dayStr(d); };
+let DAYS = {last:"", streak:0, best:0}; try{ Object.assign(DAYS, JSON.parse(store.get("banderas-days")||"{}")); }catch(e){}
+function markDay(){
+  const td = today(); if (DAYS.last===td) return;
+  DAYS.streak = DAYS.last===yesterday() ? DAYS.streak+1 : 1; DAYS.last = td; DAYS.best = Math.max(DAYS.best, DAYS.streak);
+  store.set("banderas-days", JSON.stringify(DAYS));
+}
+
+// ---------- LOGROS ----------
+const ACH = [
+ ["first","🎉"],["streak10","🔥"],["streak25","☄️"],["perfect","💯"],["total100","🥉"],["total500","🥈"],["total2000","🥇"],["allFlags","🌍"],
+ ["cont_af","🦁"],["cont_am","🦙"],["cont_as","🐉"],["cont_eu","🏰"],["cont_oc","🐨"],["map50","🗺️"],["caps50","🏛️"],["writer10","⌨️"],
+ ["sil10","👤"],["globle3","🎯"],["nameall","📝"],["crono30","⏱️"],["sudden20","💀"],["review","🔁"],["days7","📅"],["days30","🗓️"],["tutorial","🎓"]
+];
+const ACHT = {
+ es:{first:["Primera partida","Termina una partida"],streak10:["En racha","10 aciertos seguidos"],streak25:["Imparable","25 aciertos seguidos"],perfect:["Perfecto","Una partida de 10 o más sin fallar"],
+  total100:["Aprendiz","100 aciertos en total"],total500:["Experto","500 aciertos en total"],total2000:["Maestro","2.000 aciertos en total"],allFlags:["Coleccionista","Acierta al menos una vez cada una de las 248 banderas"],
+  cont_af:["África completa","Todas las de África sin fallar"],cont_am:["América completa","Todas las de América sin fallar"],cont_as:["Asia completa","Todas las de Asia sin fallar"],cont_eu:["Europa completa","Todas las de Europa sin fallar"],cont_oc:["Oceanía completa","Todas las de Oceanía sin fallar"],
+  map50:["Cartógrafo","50 aciertos ubicando en el mapa"],caps50:["Capitalino","50 capitales acertadas"],writer10:["Buena ortografía","10 aciertos escribiendo en una partida"],sil10:["Ojo de águila","10 siluetas en una partida"],
+  globle3:["Puntería","Frío o caliente en 3 intentos o menos"],nameall:["Enciclopedia","Nombra todos los lugares de una región"],crono30:["Relámpago","30 aciertos en contrarreloj"],sudden20:["Sangre fría","20 aciertos en muerte súbita"],
+  review:["Constancia","Termina un repaso de errores"],days7:["Una semana","Juega 7 días seguidos"],days30:["Un mes","Juega 30 días seguidos"],tutorial:["Graduado","Termina el tutorial"]},
+ en:{first:["First game","Finish a game"],streak10:["On fire","10 in a row"],streak25:["Unstoppable","25 in a row"],perfect:["Perfect","A game of 10+ with no mistakes"],
+  total100:["Apprentice","100 correct answers in total"],total500:["Expert","500 correct answers in total"],total2000:["Master","2,000 correct answers in total"],allFlags:["Collector","Get each of the 248 flags right at least once"],
+  cont_af:["All of Africa","Every African flag with no mistakes"],cont_am:["All of the Americas","Every American flag with no mistakes"],cont_as:["All of Asia","Every Asian flag with no mistakes"],cont_eu:["All of Europe","Every European flag with no mistakes"],cont_oc:["All of Oceania","Every Oceanian flag with no mistakes"],
+  map50:["Cartographer","50 correct on the map"],caps50:["Capital person","50 capitals right"],writer10:["Good speller","10 typed answers right in one game"],sil10:["Eagle eye","10 silhouettes in one game"],
+  globle3:["Sharpshooter","Hot or cold in 3 guesses or fewer"],nameall:["Encyclopedia","Name every place in a region"],crono30:["Lightning","30 right in time attack"],sudden20:["Ice cold","20 right in sudden death"],
+  review:["Persistence","Finish a mistakes review"],days7:["One week","Play 7 days in a row"],days30:["One month","Play 30 days in a row"],tutorial:["Graduate","Finish the tutorial"]},
+ pt:{first:["Primeira partida","Termine uma partida"],streak10:["Embalado","10 acertos seguidos"],streak25:["Imparável","25 acertos seguidos"],perfect:["Perfeito","Uma partida de 10 ou mais sem errar"],
+  total100:["Aprendiz","100 acertos no total"],total500:["Especialista","500 acertos no total"],total2000:["Mestre","2.000 acertos no total"],allFlags:["Colecionador","Acerte cada uma das 248 bandeiras pelo menos uma vez"],
+  cont_af:["África completa","Todas da África sem errar"],cont_am:["América completa","Todas da América sem errar"],cont_as:["Ásia completa","Todas da Ásia sem errar"],cont_eu:["Europa completa","Todas da Europa sem errar"],cont_oc:["Oceania completa","Todas da Oceania sem errar"],
+  map50:["Cartógrafo","50 acertos no mapa"],caps50:["Capitalista","50 capitais certas"],writer10:["Boa ortografia","10 acertos escrevendo numa partida"],sil10:["Olho de águia","10 silhuetas numa partida"],
+  globle3:["Pontaria","Quente ou frio em 3 tentativas ou menos"],nameall:["Enciclopédia","Nomeie todos os lugares de uma região"],crono30:["Relâmpago","30 acertos contra o relógio"],sudden20:["Sangue frio","20 acertos em morte súbita"],
+  review:["Persistência","Termine uma revisão de erros"],days7:["Uma semana","Jogue 7 dias seguidos"],days30:["Um mês","Jogue 30 dias seguidos"],tutorial:["Formado","Termine o tutorial"]}
+};
+const achT = id => ((ACHT[S.lang]||ACHT.es)[id]) || ACHT.es[id];
+let ACHV = {}; try{ ACHV = JSON.parse(store.get("banderas-ach")||"{}"); }catch(e){}
+let newAch = [];
+function unlock(id){
+  if (ACHV[id] || G.tutorial && id!=="tutorial") return;
+  ACHV[id] = Date.now(); store.set("banderas-ach", JSON.stringify(ACHV)); newAch.push(id);
+  const [n, d] = achT(id), ic = (ACH.find(a => a[0]===id)||[])[1] || "🏆";
+  const tt = el("div","toast", t("achUnlocked")+" "+ic+" "+n); tt.appendChild(el("small", null, d));
+  $("toasts").appendChild(tt); sFanfare();
+  setTimeout(() => tt.remove(), 4200);
+}
+const totalOk = cat => Object.values(STATS).reduce((s,x) => s + ((cat ? [x[cat]] : [x.f,x.m,x.c]).reduce((a,v) => a + (v ? v[0] : 0), 0)), 0);
+function checkAch(lostGame){
+  const G0 = G, done = ok + misses.length;
+  unlock("first");
+  if (bestStreak>=10) unlock("streak10");
+  if (bestStreak>=25) unlock("streak25");
+  if (loopMode(G0.modo) && done>=10 && !misses.length && !lostGame) unlock("perfect");
+  const tot = totalOk(); if (tot>=100) unlock("total100"); if (tot>=500) unlock("total500"); if (tot>=2000) unlock("total2000");
+  if (ALL.every(c => STATS[c] && STATS[c].f && STATS[c].f[0]>0)) unlock("allFlags");
+  if (G0.full && G0.reg!=="world" && !misses.length && !lostGame && ok>0 && G0.formato!=="study") unlock("cont_"+G0.reg);
+  if (totalOk("m")>=50) unlock("map50");
+  if (totalOk("c")>=50) unlock("caps50");
+  if (G0.modo==="write" && ok>=10) unlock("writer10");
+  if (G0.modo==="sil" && ok>=10) unlock("sil10");
+  if (G0.modo==="globle" && GL && GL.win && GL.guesses.length<=3) unlock("globle3");
+  if (G0.modo==="nameall" && NA && NA.found.size===NA.pool.size && NA.pool.size>=5) unlock("nameall");
+  if (G0.formato==="crono" && ok>=30) unlock("crono30");
+  if (G0.formato==="sudden" && ok>=20) unlock("sudden20");
+  if (G0.review) unlock("review");
+  if (DAYS.streak>=7) unlock("days7");
+  if (DAYS.streak>=30) unlock("days30");
+}
+
+// ---------- ESTADO DE LA PARTIDA ----------
+let G = {modo:"opts", formato:"normal", maxLives:5};
+let lives = 5, lost = false;
+function renderLives(hit){
+  const e = $("lives"); if (!e) return;
+  e.innerHTML = Array.from({length:G.maxLives||5}, (_,i) => `<span class="${i<lives?'':'off'}">❤️</span>`).join("");
+  e.title = t("lives") + ": " + lives;
+  if (hit){ e.classList.remove("hit"); void e.offsetWidth; e.classList.add("hit"); }
+}
+let deck=[], idx=0, score=0, streak=0, bestStreak=0, ok=0, misses=[], timer=null, tLeft=30, TIME=30, timerEnd=null;
+let answered=false, answeredAt=0, cur=null, fbFn=null, paused=false, settingsFrom=null, lastRecord=false, autoNext=null;
+let GL = null, NA = null;
+
+const inGame = () => !$("game").classList.contains("hidden");
+const mapShown = () => inGame() && (G.modo==="map" || G.modo==="globle" || G.modo==="nameall");
+const screenIs = s => !$(s).classList.contains("hidden");
+function show(screen){
+  ["start","game","end","list","stats"].forEach(id => $(id).classList.toggle("hidden", id!==screen));
+  $("hdr").classList.toggle("hidden", screen!=="start");
+  $("back").classList.toggle("hidden", screen==="start");
+  $("pauseBtn").classList.toggle("hidden", screen!=="game");
+  $("helpBtn").classList.toggle("hidden", screen!=="start");
+  if (screen!=="start") $("helpTip").classList.add("hidden");
+  document.body.classList.toggle("mapmode", screen==="game" && mapShown());
+  if (screen!=="game"){ keys.clear(); document.body.classList.remove("mapopts"); }
+}
+
+function bestKey(){
+  const m = cfg.modo, so = sobreOf(), f = cfg.formato, d = cfg.dif;
+  if (m==="globle") return `banderas-best-globle-${cfg.set}-${cfg.reg}`;
+  if (m==="nameall") return `banderas-best-nameall-${cfg.set}-${cfg.reg}-t${S.nameTime}`;
+  const extra = (so!=="flags" ? "-"+so : "") + (f!=="normal" ? "-f"+f : "") + (d!=="normal" ? "-d"+d : "");
+  if (m==="map") return "banderas-best-map-"+cfg.tipo+"-"+cfg.set+"-"+cfg.n+"-"+cfg.reg + (+S.mapTime!==20 ? "-t"+S.mapTime : "") + extra;
+  if (m==="opts") return "banderas-best-"+cfg.tipo+"-"+cfg.set+"-"+cfg.n + (+S.time!==30 ? "-t"+S.time : "") + (cfg.reg!=="world" ? "-r"+cfg.reg : "") + extra;
+  return `banderas-best-${m}-${cfg.tipo}-${cfg.set}-${cfg.n}-${cfg.reg}-t${m==="write" ? S.mapTime : S.time}` + extra;
+}
+function showBest(){ const b = cfg.formato==="study" ? null : store.get(bestKey()); $("best").textContent = b ? t("best")+b : ""; }
+
+function applyLang(){
+  document.documentElement.lang = S.lang;
+  document.querySelectorAll("[data-i18n]").forEach(e => e.textContent = t(e.dataset.i18n));
+  syncMode();
+  document.querySelectorAll("[data-i18n-title]").forEach(e => { e.title = t(e.dataset.i18nTitle); e.setAttribute("aria-label", e.title); });
+  document.querySelectorAll("[data-i18n-ph]").forEach(e => e.placeholder = t(e.dataset.i18nPh));
+  document.querySelectorAll(".askbox input").forEach(e => e.placeholder = t("typeHere"));
+  if (inGame()) relabel();
+  if (screenIs("end")) renderEnd();
+  if (screenIs("list")) renderList();
+  if (screenIs("stats")) renderStats();
+  renderLives();
+  if (!$("zoomOv").classList.contains("hidden") && zoomCode) $("zoomName").textContent = nm(zoomCode);
+  if (TUT) tutRender();
+}
+
+// ---------- IMÁGENES (local primero, si no existe usa internet) ----------
+function flagImg(code, cls){
+  const img = document.createElement("img");
+  img.alt = "";
+  img.src = "banderas/" + code + ".svg";
+  img.onerror = () => { img.onerror = null; img.src = "https://flagcdn.com/" + code + ".svg"; };
+  if (cls) img.className = cls;
+  return img;
+}
+
+// ---------- CONFIGURACIÓN ----------
+function setChips(key, v){ document.querySelectorAll(`.chips[data-skey="${key}"] .chip`).forEach(c => c.classList.toggle("on", c.dataset.v===v)); }
+function syncSettingsUI(){
+  const v = Math.round(S.vol*100);
+  $("vol").value = v; $("volPct").textContent = (S.muted?0:v)+"%";
+  $("muteBtn").textContent = (S.muted||v===0) ? "🔇" : v<40 ? "🔉" : "🔊";
+  $("lang").value = S.lang;
+  setChips("time", String(S.time)); setChips("mapTime", String(S.mapTime)); setChips("nameTime", String(S.nameTime)); setChips("theme", S.theme);
+  document.body.classList.toggle("light", S.theme==="light");
+}
+function openSettings(from){
+  settingsFrom = from;
+  $("pauseOv").classList.add("hidden"); $("setOv").classList.remove("hidden");
+  $("setMsg").textContent = ""; syncSettingsUI();
+}
+function closeSettings(){
+  $("setOv").classList.add("hidden");
+  if (settingsFrom==="pause") $("pauseOv").classList.remove("hidden");
+  settingsFrom = null;
+}
+document.querySelectorAll(".chips").forEach(box => {
+  box.addEventListener("click", e => {
+    const b = e.target.closest(".chip"); if (!b) return;
+    box.querySelectorAll(".chip").forEach(c => c.classList.remove("on")); b.classList.add("on");
+    if (box.dataset.key){ cfg[box.dataset.key] = b.dataset.v; if (["modo","sobre","formato"].includes(box.dataset.key)) syncMode(); else refreshMenu(); tutHook("chip:"+box.dataset.key+"="+b.dataset.v); }
+    else if (box.dataset.skey){ const k = box.dataset.skey; S[k] = ["time","mapTime","nameTime"].includes(k) ? +b.dataset.v : b.dataset.v; saveS(); syncSettingsUI(); showBest(); }
+    else if (box.id==="statsCat"){ statsCat = b.dataset.v; renderStats(); }
+  });
+});
+$("vol").oninput = e => { S.vol = e.target.value/100; if (S.vol>0) S.muted=false; saveS(); syncSettingsUI(); };
+$("vol").onchange = () => sOk();
+$("muteBtn").onclick = () => { S.muted = !S.muted; if (!S.muted && S.vol===0) S.vol=.5; saveS(); syncSettingsUI(); sOk(); };
+$("lang").onchange = e => { S.lang = e.target.value; saveS(); applyLang(); };
+$("fsBtn").onclick = () => {
+  if (document.fullscreenElement) document.exitFullscreen();
+  else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(()=>{});
+};
+$("resetBtn").onclick = () => {
+  if (!confirm(t("confirmReset"))) return;
+  store.keys().filter(k => k.startsWith("banderas-best-")).forEach(k => store.del(k));
+  showBest(); $("setMsg").textContent = t("recordsReset");
+};
+$("closeSet").onclick = closeSettings;
+$("setBtn").onclick = () => openSettings("start");
+
+// ---------- PAUSA ----------
+function pause(){
+  if (!inGame() || paused || G.tutorial) return;
+  paused = true; clearInterval(timer); clearTimeout(autoNext);
+  $("pauseOv").classList.remove("hidden");
+}
+function resume(){
+  if (!paused) return;
+  paused = false; settingsFrom = null;
+  $("pauseOv").classList.add("hidden"); $("setOv").classList.add("hidden");
+  if (G.formato==="crono"){ runTimer(); if (answered) autoNext = setTimeout(next, 400); }
+  else if (!answered) runTimer();
+}
+function goMenu(){
+  clearInterval(timer); clearTimeout(autoNext); answered = true; paused = false; settingsFrom = null;
+  $("pauseOv").classList.add("hidden"); $("setOv").classList.add("hidden");
+  if (TUT) tutEnd(false);
+  homeMap(); show("start"); refreshMenu();
+}
+$("pauseBtn").onclick = pause;
+$("resumeBtn").onclick = resume;
+$("pSetBtn").onclick = () => openSettings("pause");
+$("pMenuBtn").onclick = goMenu;
+$("back").onclick = goMenu;
+$("menu").onclick = goMenu;
+document.addEventListener("visibilitychange", () => { if (document.hidden && inGame() && !answered) pause(); });
+
+// ---------- MAPA ----------
+// Geometría en mapa.js (proyección Miller, 100 unidades por grado de longitud).
+// El mundo se dibuja 3 veces lado a lado para poder girar sin fin hacia el este o el oeste.
+// Vista inicial de cada región: [lon oeste, lat sur, lon este, lat norte]
+const REGBOX = {world:[-180,-60,180,80], af:[-26,-36,60,38], am:[-170,-57,-25,76], as:[25,-12,150,56], eu:[-25,34,45,71], oc:[110,-50,235,22]};
+const isRight = (choice, code) => !!choice && (choice===code || (code==="gb" && GBP.includes(choice)));
+const keys = new Set();
+let mapBuilt=false, V={cx:MW/2, cy:MH/2, s:30}, flyRAF=null, keyRAF=null, viewRAF=null, lastKeyT=0, lastR="", drag=null, mapReg="world";
+const mapEls = {}, mapMarks = [];
+const elsOf = c => partsOf(c).flatMap(x => mapEls[x]||[]);
+const boxSize = () => { const b = $("mapBox"); return {w: b.clientWidth||800, h: b.clientHeight||500}; };
+
+function buildMap(){
+  if (mapBuilt) return; mapBuilt = true;
+  const NS = "http://www.w3.org/2000/svg", svg = $("mapSvg");
+  const g = document.createElementNS(NS, "g");
+  const neu = document.createElementNS(NS, "path"); neu.setAttribute("d", MAPA.neutral); neu.setAttribute("class", "neu"); g.appendChild(neu);
+  for (const [c,d] of Object.entries(MAPA.paths)){
+    const p = document.createElementNS(NS, "path"); p.setAttribute("d", d); p.setAttribute("class", "cty"); p.dataset.c = c; g.appendChild(p);
+  }
+  for (const [c,[x,y]] of Object.entries(MAPA.marks)){
+    const m = document.createElementNS(NS, "circle"); m.setAttribute("cx", x); m.setAttribute("cy", y); m.setAttribute("class", "mk"); m.dataset.c = c; g.appendChild(m);
+  }
+  [-MW, 0, MW].forEach(off => {
+    const k = off ? g.cloneNode(true) : g;
+    if (off) k.setAttribute("transform", `translate(${off} 0)`);
+    svg.appendChild(k);
+  });
+  svg.querySelectorAll("[data-c]").forEach(e => { (mapEls[e.dataset.c] = mapEls[e.dataset.c]||[]).push(e); if (e.tagName==="circle") mapMarks.push(e); });
+
+  // Arrastrar para moverse; un clic sin arrastrar elige el país. En el teléfono: dos dedos para acercar o alejar.
+  const touches = new Map(); let pinch = null;
+  const pinchInfo = () => { const [a,b] = [...touches.values()], r = svg.getBoundingClientRect();
+    return {d: Math.hypot(a.x-b.x, a.y-b.y)||1, mx:(a.x+b.x)/2 - r.left, my:(a.y+b.y)/2 - r.top}; };
+  svg.addEventListener("pointerdown", e => {
+    if (e.button!==0) return;
+    stopFly(); hideTip();
+    touches.set(e.pointerId, {x:e.clientX, y:e.clientY});
+    try { svg.setPointerCapture(e.pointerId); } catch {}
+    if (touches.size===2){
+      const {w,h} = boxSize(), p = pinchInfo();
+      pinch = {...p, s:V.s, wx:V.cx + (p.mx - w/2)*V.s, wy:V.cy + (p.my - h/2)*V.s};
+      drag = null; svg.classList.remove("drag"); return;
+    }
+    if (touches.size>2 || pinch) return;
+    drag = {x:e.clientX, y:e.clientY, cx:V.cx, cy:V.cy, moved:false, el:e.target.closest("[data-c]"), id:e.pointerId};
+  });
+  svg.addEventListener("pointermove", e => {
+    if (touches.has(e.pointerId)) touches.set(e.pointerId, {x:e.clientX, y:e.clientY});
+    if (pinch && touches.size===2){
+      const {w,h} = boxSize(), p = pinchInfo();
+      V.s = pinch.s*pinch.d/p.d; clampV();
+      V.cx = pinch.wx - (p.mx - w/2)*V.s; V.cy = pinch.wy - (p.my - h/2)*V.s;
+      requestView(); return;
+    }
+    if (drag && drag.id===e.pointerId){
+      const lim = e.pointerType==="mouse" ? 5 : 10;
+      const dx = e.clientX-drag.x, dy = e.clientY-drag.y;
+      if (!drag.moved && Math.hypot(dx,dy) > lim){ drag.moved = true; svg.classList.add("drag"); hideTip(); }
+      if (drag.moved){ V.cx = drag.cx - dx*V.s; V.cy = drag.cy - dy*V.s; requestView(); }
+      return;
+    }
+    showTip(e);
+  });
+  const endDrag = e => {
+    touches.delete(e.pointerId);
+    if (pinch){ if (touches.size<2){ tutHook(V.s < pinch.s ? "zoomin" : "zoomout"); pinch = null; } return; }
+    if (!drag || drag.id!==e.pointerId) return;
+    const d = drag; drag = null; svg.classList.remove("drag");
+    if (e.type==="pointerup" && d.moved) tutHook("drag");
+    if (e.type==="pointerup" && !d.moved && d.el){
+      if (e.pointerType!=="mouse") showTip({target:d.el, clientX:e.clientX, clientY:e.clientY});   // tocar = ver el nombre
+      mapClick(d.el.dataset.c);
+    }
+  };
+  svg.addEventListener("pointerup", endDrag);
+  svg.addEventListener("pointercancel", endDrag);
+  svg.addEventListener("pointerleave", e => { if (e.pointerType==="mouse") hideTip(); });   // en el teléfono el nombre queda hasta el próximo toque
+  svg.addEventListener("wheel", e => {
+    e.preventDefault(); stopFly();
+    const r = svg.getBoundingClientRect(), dy = e.deltaY*(e.deltaMode===1 ? 33 : 1);
+    zoomAt(Math.exp(-dy*0.0015), e.clientX-r.left, e.clientY-r.top);
+  }, {passive:false});
+  $("zIn").onclick = () => zoomAt(1.6);
+  $("zOut").onclick = () => zoomAt(1/1.6);
+  $("zHome").onclick = () => flyTo(regionView());
+  window.addEventListener("resize", () => { if (!$("mapBox").classList.contains("hidden")) renderView(); });
+}
+function clampV(){
+  const {w,h} = boxSize();
+  const sMax = MW/w, sMin = sMax/150;   // alejado al máximo, el mundo cabe justo a lo ancho
+  V.s = Math.min(sMax, Math.max(sMin, V.s));
+  V.cx = ((V.cx % MW) + MW) % MW;
+  const vh = V.s*h;
+  V.cy = vh >= MH ? MH/2 : Math.min(MH - vh/2, Math.max(vh/2, V.cy));
+}
+function renderView(){
+  clampV();
+  const {w,h} = boxSize();
+  $("mapSvg").setAttribute("viewBox", `${V.cx - V.s*w/2} ${V.cy - V.s*h/2} ${V.s*w} ${V.s*h}`);
+  const r = (V.s*(TOUCH ? 6 : 5)).toFixed(1);   // los países muy chicos se marcan con un círculo de 5 px (6 px en pantallas táctiles)
+  if (r!==lastR){ lastR = r; mapMarks.forEach(m => m.setAttribute("r", r)); }
+}
+function requestView(){ if (!viewRAF) viewRAF = requestAnimationFrame(() => { viewRAF = null; renderView(); }); }
+function zoomAt(f, px, py){
+  stopFly();
+  const {w,h} = boxSize(); if (px===undefined){ px = w/2; py = h/2; }
+  const wx = V.cx + (px - w/2)*V.s, wy = V.cy + (py - h/2)*V.s;
+  V.s /= f; clampV();
+  V.cx = wx - (px - w/2)*V.s; V.cy = wy - (py - h/2)*V.s;
+  renderView();
+  tutHook(f>1 ? "zoomin" : "zoomout");
+}
+function fitBox(b, pad){
+  const {w,h} = boxSize();
+  return {cx:(b[0]+b[2])/2, cy:(b[1]+b[3])/2, s:Math.max((b[2]-b[0])/w, (b[3]-b[1])/h)*pad};
+}
+function regionView(){
+  const [lo1,la1,lo2,la2] = REGBOX[mapReg] || REGBOX.world;
+  return fitBox([(lo1+180)*100, MYTOP-mY(la2), (lo2+180)*100, MYTOP-mY(la1)], 1.03);
+}
+function flyTo(T, ms=650){
+  stopFly();
+  const A = {...V}; let dx = T.cx - A.cx; dx -= Math.round(dx/MW)*MW;
+  const t0 = performance.now();
+  const step = now => {
+    const k = Math.min(1, (now-t0)/ms), e = k<.5 ? 2*k*k : 1 - Math.pow(-2*k+2, 2)/2;
+    V.cx = A.cx + dx*e; V.cy = A.cy + (T.cy-A.cy)*e;
+    V.s = Math.exp(Math.log(A.s) + (Math.log(T.s)-Math.log(A.s))*e);
+    renderView();
+    flyRAF = k<1 ? requestAnimationFrame(step) : null;
+  };
+  flyRAF = requestAnimationFrame(step);
+}
+function stopFly(){ if (flyRAF){ cancelAnimationFrame(flyRAF); flyRAF = null; } }
+// Lleva la cámara a un país si no se ve bien (o siempre, con force)
+function focusCode(code, force){
+  const b = bboxOf(code); if (!b) return;
+  const {w,h} = boxSize(), vw = V.s*w, vh = V.s*h;
+  let dx = (b[0]+b[2])/2 - V.cx; dx -= Math.round(dx/MW)*MW;
+  const inside = Math.abs(dx) + (b[2]-b[0])/2 < vw/2*.92 && Math.abs((b[1]+b[3])/2 - V.cy) + (b[3]-b[1])/2 < vh/2*.92;
+  const big = Math.max(b[2]-b[0], b[3]-b[1])/V.s > 14 || MAPA.marks[code];
+  if (inside && big && !force) return;
+  const T = fitBox(b, force ? 4 : 3);
+  T.s = Math.max(T.s, (force ? 3500 : 2500)/w);   // que se vea al menos ~25-35° de contexto
+  flyTo(T, 800);
+}
+// Nombre bajo el mouse: solo cuando no revela la respuesta
+function tipFor(c){
+  if (screenIs("stats")){ const a = (STATS[c]||{})[statsCat]; return nm(c) + (a && (a[0]+a[1]) ? `  ·  ✓ ${a[0]} / ✗ ${a[1]}` : ""); }
+  if (!inGame()) return null;
+  if (G.modo==="globle"){ const g = GL && GL.guesses.find(x => x.code===c || (x.code==="gb" && GBP.includes(c))); return g ? nmShown(g.code)+" · "+g.km.toLocaleString(S.lang)+" km" : (answered ? nm(c) : null); }
+  if (G.modo==="nameall") return (NA && (NA.over || NA.found.has(c) || (GBP.includes(c) && NA.found.has("gb")))) ? nm(c) : null;
+  return answered ? nm(c) : null;
+}
+const nmShown = c => nm(c);
+function showTip(e){
+  const tip = $("mapTip");
+  const target = e.target.closest && e.target.closest("[data-c]");
+  const txt = target && tipFor(target.dataset.c);
+  if (!txt){ tip.classList.add("hidden"); return; }
+  const r = $("mapBox").getBoundingClientRect();
+  tip.textContent = txt;
+  tip.style.left = Math.min(r.width-60, Math.max(60, e.clientX - r.left)) + "px"; tip.style.top = Math.max(34, e.clientY - r.top) + "px";
+  tip.classList.remove("hidden");
+}
+function hideTip(){ $("mapTip").classList.add("hidden"); }
+const MAPCLS = ["ok","bad","ask","found","miss","lvG","lvY","lvR"];
+// Prepara el mapa: limpia colores y apaga lo que queda fuera de la región
+function mapStart(reg){
+  buildMap(); mapReg = reg;
+  Object.entries(mapEls).forEach(([c,els]) => els.forEach(e => { e.classList.remove(...MAPCLS); e.style.fill = ""; e.classList.toggle("off", !inReg(c, reg)); }));
+  stopFly(); Object.assign(V, regionView()); renderView();
+}
+function clearMapMarks(){ document.querySelectorAll("#mapSvg .ok, #mapSvg .bad, #mapSvg .ask").forEach(e => e.classList.remove("ok","bad","ask")); }
+// El mapa vive en la pantalla de juego; la de estadísticas lo toma prestado
+function homeMap(){ const mb = $("mapBox"); if (mb.parentNode!==$("game")) $("game").insertBefore(mb, $("qwrap2")); }
+function mapClick(c){
+  if (!inGame() || answered || paused || !inReg(c, mapReg)) return;
+  if (G.modo!=="map" || !cur || cur.tipo.startsWith("map2")) return;
+  answer(c);
+}
+function mapReveal(code, choice, right){
+  elsOf(code).forEach(e => e.classList.add("ok"));
+  if (!right && choice) (mapEls[choice]||[]).forEach(e => e.classList.add("bad"));
+  if (!right) focusCode(code);
+}
+function mapKey(e){
+  const k = e.key;
+  if (k.startsWith("Arrow")){
+    e.preventDefault();
+    if (!keys.has(k)){ keys.add(k); stopFly(); if (!keyRAF){ lastKeyT = performance.now(); keyRAF = requestAnimationFrame(keyLoop); } tutHook("arrow"); }
+    return true;
+  }
+  if (k==="+" || k==="="){ zoomAt(1.5); return true; }
+  if (k==="-" || k==="_"){ zoomAt(1/1.5); return true; }
+  if (k==="0"){ flyTo(regionView()); return true; }
+  return false;
+}
+function keyLoop(now){
+  const dt = Math.min(50, now-lastKeyT)/1000; lastKeyT = now;
+  if (!keys.size || paused || $("mapBox").classList.contains("hidden")){ keyRAF = null; return; }
+  const d = 650*dt*V.s;   // 650 px por segundo
+  if (keys.has("ArrowLeft")) V.cx -= d;
+  if (keys.has("ArrowRight")) V.cx += d;
+  if (keys.has("ArrowUp")) V.cy -= d;
+  if (keys.has("ArrowDown")) V.cy += d;
+  renderView();
+  keyRAF = requestAnimationFrame(keyLoop);
+}
+document.addEventListener("keyup", e => keys.delete(e.key));
+window.addEventListener("blur", () => keys.clear());
+
+// ---------- JUEGO ----------
+function validFor(c){
+  if (!NAMES[c]) return false;
+  const m = cfg.modo;
+  if (sobreOf()==="caps") return hasCap(c);
+  if (m==="sil") return c!=="aq" && (c==="gb" || (MAPA.paths[c] && !MAPA.marks[c]));
+  if (m==="globle") return c!=="aq" && !GBP.includes(c);
+  return true;
+}
+const basePool = () => ALL.filter(k => (cfg.set==="all" || (cfg.set==="terr" ? TERR[k] : !TERR[k])) && inReg(k, cfg.reg) && validFor(k));
+
+function start(review, tutorialDeck){
+  clearInterval(timer); clearTimeout(autoNext);
+  const formato = tutorialDeck ? "study" : cfg.formato;
+  G = {modo:cfg.modo, sobre:sobreOf(), formato, reg:cfg.reg, review:!!review, tutorial:!!tutorialDeck,
+       maxLives: formato==="sudden" ? 1 : 5, full: cfg.n==="0" || formato==="crono"};
+  G.cat = catOf(G.modo, G.sobre);
+  G.lives = loopMode(G.modo) && (formato==="normal" || formato==="sudden");
+  let pool;
+  if (tutorialDeck) pool = tutorialDeck.slice();
+  else if (review) pool = reviewPool().slice(0, +cfg.n || 20);
+  else { pool = shuffle(basePool()); const n = +cfg.n; if (n && formato!=="crono" && loopMode(G.modo)) pool = pool.slice(0, n); }
+  if (!pool.length) return;
+  if (review) shuffle(pool);
+  deck = pool; idx=0; score=0; streak=0; bestStreak=0; ok=0; misses=[]; paused=false; lost=false; newAch=[]; GL=null; NA=null; fbFn=null; cur=null;
+  lives = G.maxLives; renderLives();
+  $("lives").classList.toggle("hidden", !G.lives);
+  $("streakBox").classList.toggle("hidden", !loopMode(G.modo));
+  $("qLabel").textContent = G.modo==="nameall" ? t("found") : G.modo==="globle" ? t("guesses") : t("question");
+  $("qt").textContent = G.formato==="crono" ? "∞" : deck.length;
+  $("qtWrap").classList.toggle("hidden", G.modo==="globle");
+  homeMap();
+  $("mapBox").classList.toggle("hidden", !["map","globle","nameall"].includes(G.modo));
+  show("game");
+  if (["map","globle","nameall"].includes(G.modo)) mapStart(G.tutorial ? "world" : cfg.reg);
+  if (G.modo==="globle") return globleStart();
+  if (G.modo==="nameall") return nameAllStart();
+  if (G.formato==="crono") setClock(60, () => finish());
+  ask();
+}
+
+function setClock(secs, onEnd){ clearInterval(timer); TIME = secs; tLeft = secs; timerEnd = onEnd; $("timerBox").classList.toggle("hidden", !secs); runTimer(); }
+function runTimer(){
+  clearInterval(timer); if (!TIME) return;
+  const startLeft = tLeft, t0 = Date.now(); let lastSec = Math.ceil(tLeft);
+  const tick = () => {
+    tLeft = Math.max(0, startLeft - (Date.now()-t0)/1000);
+    const p = tLeft/TIME*100, bar = $("bar");
+    bar.style.width = p+"%";
+    bar.style.background = p>50 ? "var(--ok)" : p>20 ? "var(--acc)" : "var(--bad)";
+    const s = Math.ceil(tLeft);
+    $("secs").textContent = TIME>=120 ? Math.floor(s/60)+":"+String(s%60).padStart(2,"0") : s+" s";
+    $("secs").classList.toggle("low", s<=5);
+    if (s<lastSec && s<=5 && s>0) sTick(); lastSec = s;
+    if (tLeft<=0){ clearInterval(timer); timerEnd && timerEnd(); }
+  };
+  tick(); timer = setInterval(tick, 100);
+}
+const perQTime = () => (G.formato==="normal" || G.formato==="sudden") ? (+(G.modo==="map" || G.modo==="write" ? S.mapTime : S.time) || 0) : 0;
+
+function ask(){
+  answered = false; fbFn = null; hideTip(); clearTimeout(autoNext);
+  const code = deck[idx];
+  const tl = tipos().map(x => x[0]).filter(v => v!=="mix");
+  let tipo = cfg.tipo==="mix" ? tl[Math.floor(Math.random()*tl.length)] : cfg.tipo;
+  if (G.tutorial && TUT && TUT.tipo) tipo = TUT.tipo;
+  cur = {code, tipo, ask: (tipo==="c2cap" || tipo==="c2capW") ? "cap" : "name"};
+  $("qn").textContent = idx+1; $("score").textContent = score; $("streak").textContent = streak;
+  $("fb").textContent = ""; $("fb").className = "feedback"; $("next").classList.add("hidden"); $("hint").classList.add("hidden");
+  const w = $("qwrap"), w2 = $("qwrap2"); w.innerHTML = ""; w2.innerHTML = "";
+  document.body.classList.remove("mapopts");
+  if (G.modo==="map") askMap(w, w2);
+  else if (G.modo==="sil") askSil(w);
+  else if (G.modo==="write") askWrite(w);
+  else askOpts(w);
+  relabel();
+  if (G.modo==="map") requestAnimationFrame(renderView);
+  if (G.formato!=="crono"){ const s = perQTime(); setClock(s, () => answer(null)); }
+}
+const qEl = () => el("div","q");
+const target = () => el("div","target");
+// Botones de alternativas: kind = "flag" (imagen), "name" o "cap" (texto)
+function optionGrid(container, codes, kind){
+  const grid = el("div", "opts"+(codes.length>4 ? " six" : ""));
+  codes.forEach((c,i) => {
+    const b = el("button", "opt"+(kind==="flag" ? " flagopt" : kind==="cap" ? " capopt" : "")); b.dataset.code = c;
+    b.innerHTML = `<span class="k">${i+1}</span>`;
+    if (kind==="flag") b.appendChild(flagImg(c));
+    else { const s = el("span"); s.dataset[kind==="cap" ? "cap" : "nm"] = c; b.appendChild(s); }
+    b.onclick = () => answer(c); grid.appendChild(b);
+  });
+  container.appendChild(grid);
+}
+function askOpts(w){
+  const {code, tipo} = cur;
+  if (tipo==="name"){ w.append(qEl(), target()); optionGrid(w, shuffle([code, ...distractors(code,"flag")]), "flag"); }
+  else if (tipo==="flag"){ const fb = el("div","flagbox"); fb.appendChild(flagImg(code)); w.append(qEl(), fb); optionGrid(w, shuffle([code, ...distractors(code,"flag")]), "name"); }
+  else if (tipo==="c2cap"){ w.append(qEl(), target()); optionGrid(w, shuffle([code, ...distractors(code,"cap")]), "cap"); }
+  else if (tipo==="cap2c"){ w.append(qEl(), target()); optionGrid(w, shuffle([code, ...distractors(code,"cap")]), "name"); }
+}
+function askSil(w){
+  const {code, tipo} = cur, sb = el("div","silbox"); sb.appendChild(silSvg(code));
+  w.append(qEl(), sb);
+  optionGrid(w, shuffle([code, ...distractors(code,"geo")]), tipo==="flag" ? "flag" : "name");
+}
+function askMap(w, w2){
+  clearMapMarks();
+  const {code, tipo} = cur, mq = el("div","mq"), q = el("span","q"); mq.appendChild(q);
+  if (tipo.startsWith("map2")){
+    w.appendChild(mq);
+    elsOf(code).forEach(e => e.classList.add("ask"));
+    optionGrid(w2, shuffle([code, ...distractors(code, tipo==="map2flag" ? "geo" : "geo")]), tipo==="map2flag" ? "flag" : "name");
+    document.body.classList.add("mapopts");
+    requestAnimationFrame(() => { renderView(); focusCode(code, true); });
+  } else {
+    if (tipo==="flag") mq.appendChild(flagImg(code));
+    else mq.appendChild(el("span","target"));
+    w.appendChild(mq);
+    const T0 = regionView();
+    if (Math.abs(T0.s - V.s)/T0.s > .02 || Math.abs(T0.cx - V.cx) > 50 || Math.abs(T0.cy - V.cy) > 50) flyTo(T0, 500);
+  }
+  $("hint").classList.remove("hidden");
+}
+function askWrite(w){
+  const {code, tipo} = cur;
+  if (tipo==="flagW"){ const fb = el("div","flagbox"); fb.appendChild(flagImg(code)); w.append(qEl(), fb); }
+  else w.append(qEl(), target());
+  const src = tipo==="c2capW" ? "capital" : "country";
+  const a = makeAsk({source:src, onPick: key => {
+    if (answered) return;
+    let choice;
+    if (src==="capital"){ const cs = lookupCapital(key); if (!cs) return false; choice = cs.includes(code) ? code : cs[0]; }
+    else { choice = lookupCountry(key); if (!choice) return false; }
+    answer(choice);
+  }});
+  const row = el("div","askrow"); row.appendChild(a.box); w.appendChild(row);
+  cur.input = a.inp;
+  setTimeout(() => a.inp.focus(), 50);
+}
+
+// Textos de la pregunta actual (se repite al cambiar el idioma)
+function relabel(){
+  if (G.modo==="globle"){ globleLabels(); return; }
+  if (G.modo==="nameall"){ nameAllLabels(); return; }
+  if (!cur) return;
+  const {code, tipo} = cur;
+  const Q = {name: G.modo==="map" ? "whereIs" : "whichFlag", flag: G.modo==="map" ? "whereFlagMap" : G.modo==="sil" ? "whichSil" : "whereFlag",
+    map2name:"whichMarked", map2flag:"whichMarked", c2cap:"capOf", cap2c:"countryOfCap", flagW:"writeFlag", c2capW:"writeCap", cap2cW:"writeCountry"};
+  let qk = Q[tipo] || "whichFlag"; if (G.modo==="sil") qk = "whichSil";
+  const q = document.querySelector("#qwrap .q"); if (q) q.textContent = t(qk);
+  const tg = document.querySelector("#qwrap .target");
+  if (tg) tg.textContent = (tipo==="cap2c" || tipo==="cap2cW" ? capName(code) : nm(code)) + "?";
+  document.querySelectorAll("#qwrap [data-nm], #qwrap2 [data-nm]").forEach(s => s.textContent = nm(s.dataset.nm));
+  document.querySelectorAll("#qwrap [data-cap], #qwrap2 [data-cap]").forEach(s => s.textContent = capName(s.dataset.cap));
+  if (fbFn) $("fb").textContent = fbFn();
+  $("next").textContent = (G.formato==="crono" || (idx+1<deck.length && (!G.lives || lives>0))) ? t("next") : t("results");
+  const nOpts = document.querySelectorAll("#qwrap2 .opt").length;
+  if (G.modo==="map") $("hint").textContent = answered ? t("mapNext") : (tipo.startsWith("map2") ? tf("invHint",{n:nOpts}) : t("mapHint"));
+  else $("hint").textContent = t("tapHint");
+}
+
+const ansText = c => cur && cur.ask==="cap" ? capName(c) : nm(c);
+function answer(choice){
+  if (answered || paused) return; answered = true; answeredAt = Date.now();
+  if (G.formato!=="crono") clearInterval(timer);
+  const {code} = cur, right = isRight(choice, code);
+  recStat(G.cat, code, right);
+  if (G.modo==="map") mapReveal(code, choice, right);
+  if (cur.input){ cur.input.disabled = true; cur.input.blur(); }
+  document.querySelectorAll("#qwrap .opt, #qwrap2 .opt").forEach(b => {
+    b.classList.add("locked");
+    if (b.dataset.code===code) b.classList.add("ok");
+    else if (b.dataset.code===choice) b.classList.add("bad");
+    if (b.classList.contains("flagopt")){ const l = el("span","lbl"); l.dataset.nm = b.dataset.code; b.appendChild(l); b.style.flexDirection = "column"; }
+  });
+  const fb = $("fb");
+  if (right){
+    streak++; ok++; bestStreak = Math.max(bestStreak, streak);
+    const pts = 100 + (TIME && G.formato!=="crono" ? Math.round(tLeft/TIME*300) : 0) + Math.min(streak-1,10)*10;
+    score += pts; sOk();
+    const st = streak;
+    fbFn = () => `${t("correct")} +${pts}` + (st>2 ? `  🔥 ${t("streakOf")} ${st}` : "");
+    fb.className = "feedback ok";
+  } else {
+    streak = 0; sBad();
+    misses.push({code, choice, ask:cur.ask});
+    if (G.lives){ lives = Math.max(0, lives-1); renderLives(true); }
+    const clicked = choice && (G.modo==="map" || G.modo==="write") ? t("youClicked") + ansText(choice) + ". " : "";
+    fbFn = () => (choice===null ? t("timeUp") : t("wrong") + clicked) + t("was") + ansText(code) +
+      (cur.ask==="cap" ? " ("+nm(code)+")" : (TERR[code] ? " ("+owner(code)+")" : ""));
+    fb.className = "feedback bad";
+  }
+  $("score").textContent = score; $("streak").textContent = streak;
+  relabel();
+  $("next").classList.remove("hidden"); $("hint").classList.remove("hidden");
+  tutHook(right ? "right" : "wrong");
+  if (G.formato==="crono") autoNext = setTimeout(next, right ? 650 : 1400);
+}
+
+function next(){
+  if (!answered || paused) return;
+  clearTimeout(autoNext);
+  if (G.tutorial){ tutHook("next"); return; }
+  idx++;
+  if (G.formato==="crono" && TIME && tLeft<=0) return finish();
+  if (G.lives && lives<=0) finish(true);
+  else if (idx<deck.length) ask();
+  else finish();
+}
+
+// Guarda récord, día y logros una sola vez por partida (desde «Ver resultados» o «Jugar de nuevo»)
+function recordEnd(isLost){
+  clearInterval(timer); clearTimeout(autoNext); lost = !!isLost;
+  if (G.tutorial || G.ended) return false;
+  G.ended = true;
+  markDay();
+  const recordable = !G.review && G.formato!=="study";
+  const k = bestKey(), prev = +store.get(k)||0;
+  lastRecord = recordable && score>prev; if (lastRecord) store.set(k, score);
+  checkAch(lost);
+  return true;
+}
+function finish(isLost){
+  recordEnd(isLost);
+  if (G.tutorial) return;
+  show("end");
+  renderEnd();
+}
+// «Jugar de nuevo» junto a «Ver resultados»: aparece apenas se gana o se pierde
+function syncAgain(){
+  const n = $("next");
+  $("again2").classList.toggle("hidden", !G || G.tutorial || n.classList.contains("hidden") || n.textContent!==t("results"));
+}
+new MutationObserver(syncAgain).observe($("next"), {attributes:true, attributeFilter:["class"], childList:true, characterData:true, subtree:true});
+$("again2").onclick = () => { recordEnd(G.lives && lives<=0); start(G.review); };
+function renderEnd(){
+  $("final").textContent = score + " pts";
+  $("endTitle").textContent = t("lost"); $("endSub").textContent = G.formato==="sudden" ? t("lostSudden") : t("lostSub");
+  $("endTitle").classList.toggle("hidden", !lost); $("endSub").classList.toggle("hidden", !lost);
+  const done = ok + misses.length, pct = done ? Math.round(ok/done*100) : 0;
+  let msg = pct + t("accuracy") + (pct===100?t("perfect"):pct>=80?t("excellent"):pct>=50?t("good"):t("keep"));
+  if (G.modo==="globle" && GL) msg = (GL.win ? tf("globleWin",{n:GL.guesses.length}) : t("globleLose")) + nm(GL.secret);
+  if (G.modo==="nameall" && NA) msg = tf("nameAllEnd",{a:NA.found.size, b:NA.pool.size});
+  $("finalmsg").textContent = msg + (lastRecord ? t("record") : "");
+  $("endStats").classList.toggle("hidden", G.modo==="globle");
+  $("lblOk").textContent = G.modo==="nameall" ? t("found").toLowerCase() : t("correctL");
+  $("lblBad").textContent = G.modo==="nameall" ? t("missingL") : t("wrongL");
+  $("sOk").textContent = ok; $("sBad").textContent = misses.length; $("sStreak").textContent = bestStreak;
+  const ea = $("endAch"); ea.innerHTML = "";
+  newAch.forEach(id => ea.appendChild(el("span", null, ((ACH.find(a => a[0]===id)||[])[1]||"🏆")+" "+achT(id)[0])));
+  ea.classList.toggle("hidden", !newAch.length);
+  const m = $("misses"); m.innerHTML = "";
+  $("missWrap").classList.toggle("hidden", !misses.length);
+  misses.forEach(x => m.appendChild(missRow(x.code, x.choice ? t("youAnswered") + (x.ask==="cap" ? capName(x.choice) : nm(x.choice)) : (G.modo==="nameall" ? "" : t("noAnswer")))));
+}
+function missRow(code, note){
+  const d = el("div","miss"); d.appendChild(flagImg(code));
+  const tx = el("div"); tx.appendChild(el("b", null, nm(code)));
+  const parts = []; if (TERR[code]) parts.push(owner(code)); if (G.sobre==="caps" || screenIs("stats") && statsCat==="c") parts.push("🏛️ "+capName(code)); if (note) parts.push(note);
+  tx.appendChild(el("small", null, parts.join(" · "))); d.appendChild(tx);
+  return d;
+}
+
+// ---------- FRÍO O CALIENTE ----------
+function globleStart(){
+  const pool = basePool();
+  GL = {secret: pool[Math.floor(Math.random()*pool.length)], guesses:[], win:false, flags:new Set()};
+  if (G.tutorial && TUT && TUT.secret) GL.secret = TUT.secret;
+  deck = [GL.secret]; idx = 0; answered = false; cur = null;
+  setClock(0);
+  const w = $("qwrap"); w.innerHTML = ""; $("qwrap2").innerHTML = "";
+  $("fb").textContent = ""; $("fb").className = "feedback"; $("next").classList.add("hidden");
+  const mq = el("div","mq"); mq.appendChild(el("span","q")); w.appendChild(mq);
+  const a = makeAsk({source:"country", onPick: key => { const c = lookupCountry(key); if (!c || c==="aq") return false; return globleGuess(c); }});
+  const row = el("div","askrow"); row.appendChild(a.box);
+  const gu = el("button","btn sec smallbtn", t("giveUp")); gu.id = "giveUp"; gu.onclick = () => globleEnd(false);
+  row.appendChild(gu); w.appendChild(row);
+  GL.input = a.inp; setTimeout(() => a.inp.focus(), 50);
+  $("hint").classList.remove("hidden");
+  globleLabels();
+}
+function globleGuess(c){
+  if (answered) return false;
+  // País ya puesto: se marca en la lista con su bandera
+  if (GL.guesses.some(g => g.code===c)){ GL.flags.add(c); renderGuesses(c); focusCode(c); return true; }
+  const win = isRight(c, GL.secret) || c===GL.secret;
+  const km = win ? 0 : borderKm(c, GL.secret);
+  GL.guesses.push({code:c, km});
+  $("qn").textContent = GL.guesses.length;
+  elsOf(c).forEach(e => e.style.fill = win ? "" : heat(km));
+  if (!win){ sPop(); focusCode(c); }
+  renderGuesses();
+  tutHook("guess");
+  if (win) globleEnd(true);
+  return true;
+}
+// Clic en un intento: muestra u oculta su bandera junto al nombre (y lo muestra en el mapa)
+function renderGuesses(flash){
+  const box = $("qwrap2"); box.innerHTML = "";
+  const list = el("div","guesses");
+  [...GL.guesses].sort((a,b) => a.km-b.km).forEach(g => {
+    const d = el("span","guess"), dotc = el("i"); dotc.style.background = isRight(g.code, GL.secret) ? "var(--ok)" : heat(g.km);
+    d.append(dotc, el("span", null, nm(g.code)));
+    if (GL.flags && GL.flags.has(g.code)) d.appendChild(flagImg(g.code, "gflag"));
+    d.appendChild(el("small", null, g.km.toLocaleString(S.lang)+" km"));
+    d.title = t("tapFlag");
+    d.onclick = () => { GL.flags.has(g.code) ? GL.flags.delete(g.code) : GL.flags.add(g.code); renderGuesses(); focusCode(g.code); if (GL.input && !answered) GL.input.focus(); };
+    if (flash===g.code){ d.classList.add("flash"); requestAnimationFrame(() => d.scrollIntoView({block:"nearest"})); }
+    list.appendChild(d);
+  });
+  box.appendChild(list);
+}
+function globleEnd(win){
+  if (answered) return;
+  answered = true; answeredAt = Date.now(); GL.win = win;
+  if (GL.input){ GL.input.disabled = true; GL.input.blur(); }
+  const gu = $("giveUp"); if (gu) gu.disabled = true;
+  elsOf(GL.secret).forEach(e => { e.style.fill = ""; e.classList.add("ok"); });
+  focusCode(GL.secret, true);
+  const n = GL.guesses.length;
+  if (win){ score = Math.max(100, 1100 - 100*n); ok = 1; sOk(); } else { misses = [{code:GL.secret, choice:null}]; sBad(); }
+  recStat("m", GL.secret, win);
+  $("score").textContent = score;
+  fbFn = () => (win ? tf("globleWin",{n}) : t("globleLose")) + nm(GL.secret);
+  $("fb").className = "feedback " + (win ? "ok" : "bad"); $("fb").textContent = fbFn();
+  $("next").textContent = t("results"); $("next").classList.remove("hidden");
+  $("hint").textContent = t("mapNext");
+  tutHook(win ? "globleWin" : "globleLose");
+}
+function globleLabels(){
+  const q = document.querySelector("#qwrap .q"); if (q) q.textContent = t("globleQ");
+  if (GL && GL.guesses.length) renderGuesses();
+  if (fbFn) $("fb").textContent = fbFn();
+  if (!answered) $("hint").textContent = t("globleHint");
+  const gu = $("giveUp"); if (gu) gu.textContent = t("giveUp");
+  $("next").textContent = t("results");
+}
+
+// ---------- NOMBRAR TODOS ----------
+function nameAllStart(){
+  const pool = basePool();
+  NA = {pool:new Set(pool), found:new Set(), over:false};
+  deck = []; idx = -1; answered = false; cur = null;
+  $("qn").textContent = 0; $("qt").textContent = pool.length;
+  const w = $("qwrap"); w.innerHTML = ""; $("qwrap2").innerHTML = "";
+  $("fb").textContent = ""; $("fb").className = "feedback"; $("next").classList.add("hidden");
+  const mq = el("div","mq"); mq.appendChild(el("span","q")); w.appendChild(mq);
+  const a = makeAsk({suggest:false, onPick: () => false, onType: q => {
+    let c = lookupCountry(q); if (!c || !NA.pool.has(c) || NA.found.has(c)) return false;
+    NA.found.add(c); score += 100; ok++;
+    elsOf(c).forEach(e => e.classList.add("found"));
+    $("qn").textContent = NA.found.size; $("score").textContent = score;
+    recStat("m", c, true); sPop();
+    if (NA.found.size===NA.pool.size) setTimeout(() => nameAllEnd(true), 300);
+    return true;
+  }});
+  const row = el("div","askrow"); row.appendChild(a.box);
+  const gu = el("button","btn sec smallbtn", t("giveUp")); gu.id = "giveUp"; gu.onclick = () => nameAllEnd(false);
+  row.appendChild(gu); w.appendChild(row);
+  NA.input = a.inp; setTimeout(() => a.inp.focus(), 50);
+  $("hint").classList.remove("hidden");
+  setClock((+S.nameTime||0)*60, () => nameAllEnd(false));
+  nameAllLabels();
+}
+function nameAllEnd(complete){
+  if (!NA || NA.over) return;
+  clearInterval(timer); NA.over = true; answered = true; answeredAt = Date.now();
+  if (NA.input){ NA.input.disabled = true; NA.input.blur(); }
+  const gu = $("giveUp"); if (gu) gu.disabled = true;
+  const missing = [...NA.pool].filter(c => !NA.found.has(c));
+  missing.forEach(c => { elsOf(c).forEach(e => e.classList.add("miss")); recStat("m", c, false); });
+  misses = missing.map(c => ({code:c, choice:null}));
+  if (complete){ score += Math.round(tLeft)*2; sFanfare(); } else sBad();
+  $("score").textContent = score;
+  fbFn = () => tf("nameAllEnd",{a:NA.found.size, b:NA.pool.size});
+  $("fb").className = "feedback " + (complete ? "ok" : "bad"); $("fb").textContent = fbFn();
+  $("next").textContent = t("results"); $("next").classList.remove("hidden");
+  $("hint").textContent = t("mapNext");
+}
+function nameAllLabels(){
+  const q = document.querySelector("#qwrap .q"); if (q) q.textContent = t("nameAllQ");
+  if (fbFn) $("fb").textContent = fbFn();
+  if (!answered) $("hint").textContent = t("nameAllHint");
+  const gu = $("giveUp"); if (gu) gu.textContent = t("giveUp");
+  $("next").textContent = t("results");
+}
+
+$("go").onclick = () => { tutHook("play"); if (!TUT) start(); };
+$("reviewBtn").onclick = () => start(true);
+$("next").onclick = next; $("again").onclick = () => start(G.review);
+
+// Después de responder: clic en cualquier parte pasa a la siguiente
+document.addEventListener("click", e => {
+  if (!inGame() || !answered || paused || Date.now()-answeredAt < 300 || G.tutorial) return;
+  if (e.target.closest(".overlay, .corner, #next, #again2, #mapBox, #qwrap2, .askrow, input, select, .tutBubble")) return;
+  next();
+});
+
+// ---------- LISTA DE PAÍSES ----------
+let zoomCode = null;
+function renderList(){
+  const q = norm($("lsearch").value.trim());
+  const codes = ALL.map(c => [c, nm(c)])
+    .filter(([c,n]) => !q || norm(n).includes(q) || (TERR[c] && norm(owner(c)).includes(q)) || (HAS_CAPS && norm(capName(c)).includes(q)))
+    .sort((a,b) => a[1].localeCompare(b[1], S.lang));
+  $("lcount").textContent = codes.length + " " + t("shown");
+  const box = $("litems"); box.innerHTML = "";
+  const frag = document.createDocumentFragment();
+  codes.forEach(([c,n]) => {
+    const b = el("button","lrow"); b.dataset.code = c;
+    const tx = el("span", null, n);
+    const sub = [TERR[c] ? owner(c) : "", hasCap(c) ? "🏛️ "+capName(c) : ""].filter(Boolean).join(" · ");
+    if (sub) tx.appendChild(el("small", null, sub));
+    const img = flagImg(c); img.loading = "lazy";
+    b.append(tx, img); frag.appendChild(b);
+  });
+  box.appendChild(frag);
+}
+function openList(){ $("lsearch").value = ""; show("list"); renderList(); window.scrollTo(0,0); }
+function openZoom(code){
+  zoomCode = code;
+  const img = $("zoomImg"); img.onerror = () => { img.onerror = null; img.src = "https://flagcdn.com/" + code + ".svg"; };
+  img.src = "banderas/" + code + ".svg";
+  $("zoomName").textContent = nm(code);
+  $("zoomOv").classList.remove("hidden");
+}
+function closeZoom(){ $("zoomOv").classList.add("hidden"); zoomCode = null; }
+$("listBtn").onclick = openList;
+$("lsearch").oninput = renderList;
+$("litems").addEventListener("click", e => { const r = e.target.closest(".lrow"); if (r) openZoom(r.dataset.code); });
+$("zoomOv").addEventListener("click", e => { if (!e.target.closest("#zoomImg, #zoomName")) closeZoom(); });
+
+// ---------- ESTADÍSTICAS Y LOGROS ----------
+let statsCat = "f";
+function openStats(){
+  show("stats"); window.scrollTo(0,0);
+  $("statsMapSlot").appendChild($("mapBox")); $("mapBox").classList.remove("hidden");
+  mapStart("world");
+  renderStats();
+}
+function renderStats(){
+  const cat = statsCat;
+  let n = 0, k = 0, played = 0;
+  ALL.forEach(c => { const a = (STATS[c]||{})[cat]; if (a && a[0]+a[1]){ n += a[0]+a[1]; k += a[0]; played++; } });
+  $("stN").textContent = n; $("stPct").textContent = n ? Math.round(k/n*100)+"%" : "—"; $("stPlayed").textContent = played + " / " + ALL.length;
+  // Mapa de dominio
+  Object.entries(mapEls).forEach(([c,els]) => {
+    let a = (STATS[c]||{})[cat]; if ((!a || !(a[0]+a[1])) && GBP.includes(c)) a = (STATS.gb||{})[cat];
+    const tot = a ? a[0]+a[1] : 0, r = tot ? a[0]/tot : 0;
+    const lv = !tot ? "" : r>=.8 ? "lvG" : r>=.5 ? "lvY" : "lvR";
+    els.forEach(e => { e.classList.remove("lvG","lvY","lvR","off"); if (lv) e.classList.add(lv); });
+  });
+  const wl = $("worstList"); wl.innerHTML = "";
+  const worst = weakList(cat).slice(0,10);
+  if (!worst.length) wl.appendChild(el("p","sub", t("noStats")));
+  worst.forEach(c => { const a = STATS[c][cat]; wl.appendChild(missRow(c, `✓ ${a[0]} · ✗ ${a[1]}`)); });
+  const ag = $("achGrid"); ag.innerHTML = "";
+  ACH.forEach(([id, ic]) => {
+    const [nn, d] = achT(id), box = el("div", "ach"+(ACHV[id] ? "" : " locked"));
+    box.append(el("span","ic",ic), el("b", null, nn), el("small", null, d)); ag.appendChild(box);
+  });
+  $("achCount").textContent = Object.keys(ACHV).filter(id => ACH.some(a => a[0]===id)).length + " / " + ACH.length;
+}
+$("statsBtn").onclick = openStats;
+$("resetStatsBtn").onclick = () => {
+  if (!confirm(t("confirmResetStats"))) return;
+  STATS = {}; ACHV = {}; DAYS = {last:"", streak:0, best:0};
+  ["banderas-stats","banderas-ach","banderas-days"].forEach(k => store.del(k));
+  renderStats();
+};
+
+// ---------- TECLADO ----------
+document.addEventListener("keydown", e => {
+  if (TUT && e.key==="Escape"){ tutEnd(false); return; }
+  if (!$("zoomOv").classList.contains("hidden")){ if (e.key==="Escape") closeZoom(); return; }
+  if (!$("setOv").classList.contains("hidden")){ if (e.key==="Escape") closeSettings(); return; }
+  if (paused){ if (e.key==="Escape" || e.key.toLowerCase()==="p") resume(); return; }
+  const typing = e.target.tagName==="INPUT" || e.target.tagName==="SELECT";
+  if (!inGame()){ return; }
+  if (e.key==="Escape" || (!typing && e.key.toLowerCase()==="p")){ pause(); return; }
+  if (typing) return;
+  if (mapShown() && mapKey(e)) return;
+  const opts = document.querySelectorAll("#qwrap .opt, #qwrap2 .opt");
+  if (!answered && /^[1-6]$/.test(e.key)){ const b = opts[+e.key-1]; if (b) b.click(); }
+  else if (answered && (e.key==="Enter" || e.key===" ")){ e.preventDefault(); next(); }
+});
+
+// ---------- TUTORIAL ----------
+// Recorre el menú y hace probar cada modo con preguntas fijas (no guarda récords, estadísticas ni racha).
+const TUTX = {
+ es:{welcome:["👋 ¡Hola! Te muestro cómo se juega","Vamos a recorrer el menú y probar cada modo con preguntas de práctica, que no cuentan para tus récords ni estadísticas. Puedes salir cuando quieras con Salir o Esc."],
+  modes:["Modos de juego","Alternativas: eliges entre 4 opciones. Mapa: ubicas lugares en el mapa del mundo. Silueta: reconoces la forma. Escribir: tecleas la respuesta. Frío o caliente: adivinas un país secreto por cercanía. Nombrar todos: escribes todos los que recuerdes contra el reloj."],
+  options:["Arma tu partida","Aquí eliges si preguntar por banderas o capitales, el tipo de pregunta, el formato, la dificultad, la región (o el mundo entero), qué banderas entran y cuántas preguntas habrá."],
+  opts:["Práctica: alternativas","Elige la bandera de {c}. Haz clic en ella o usa las teclas 1–4."],
+  hud:["Puntos, racha y vidas","Arriba ves en qué pregunta vas, tu racha, los puntos y las vidas (5 en el formato normal). Responder rápido da más puntos y cada racha suma extra. En las partidas normales también corre un reloj por pregunta."],
+  mapDrag:["Práctica: el mapa","Arrastra el mapa con el mouse para moverte. También puedes usar las flechas del teclado."],
+  mapZoom:["Acércate","Ahora haz zoom con la rueda del mouse, el botón + o la tecla +. El botón ⌂ (o la tecla 0) vuelve a la vista inicial."],
+  mapClick:["Ubica el país","Haz clic en {c}. Los lugares muy chicos aparecen como círculos."],
+  mapInv:["Mapa inverso","Ahora al revés: el lugar marcado en amarillo es la pregunta. Elige su nombre entre las opciones."],
+  sil:["Silueta","¿De qué lugar es esta forma? Elige la opción correcta."],
+  write:["Escribir","Escribe el nombre del lugar de esta bandera y presiona Enter. Las tildes no importan: prueba con «peru». Mientras escribes aparecen sugerencias."],
+  globle:["Frío o caliente","Hay un país secreto. Escribe dos países cualesquiera (por ejemplo España e Italia): se pintan más rojos mientras más cerca estén del secreto. 0 km significa que limita con él."],
+  more:["Nombrar todos y capitales","En Nombrar todos escribes todos los lugares que recuerdes de una región antes de que se acabe el tiempo, y se pintan en el mapa al acertar. Con «Pregunta sobre: Capitales» juegas a las capitales en Alternativas y Escribir."],
+  formats:["Formatos y dificultad","Normal: 5 vidas. Contrarreloj: 60 segundos para acertar todas las que puedas. Muerte súbita: un error y se acaba. Estudio: sin vidas ni reloj, para aprender tranquilo. En Difícil las opciones se parecen más y son 6."],
+  review:["Repasa y mira tu progreso","El juego recuerda en qué fallas. «Repasar mis errores» arma una partida con esas banderas, y en Estadísticas ves un mapa de lo que dominas y tus logros 🏆."],
+  end:["🎓 ¡Listo! Ya sabes jugar","Atajos: 1–6 eligen opción · Enter o espacio pasa a la siguiente · Esc o P pausa · flechas, + / − y 0 mueven el mapa. ¡Suerte!"],
+  good:"✓ ¡Muy bien!", bad:"Casi: la respuesta correcta quedó marcada en verde. Toca Siguiente para seguir."},
+ en:{welcome:["👋 Hi! Let me show you how to play","We'll go through the menu and try each mode with practice questions, which don't count for your records or stats. You can leave any time with Exit or Esc."],
+  modes:["Game modes","Multiple choice: pick from 4 options. Map: find places on the world map. Silhouette: recognize the shape. Type: type the answer. Hot or cold: guess a secret country by distance. Name them all: type every place you remember against the clock."],
+  options:["Set up your game","Here you choose flags or capitals, the question type, the format, the difficulty, the region (or the whole world), which flags are included and how many questions."],
+  opts:["Practice: multiple choice","Pick the flag of {c}. Click it or use keys 1–4."],
+  hud:["Points, streak and lives","At the top you see your question number, streak, points and lives (5 in the normal format). Fast answers score more and streaks add a bonus. In normal games there's also a timer per question."],
+  mapDrag:["Practice: the map","Drag the map with the mouse to move around. The arrow keys work too."],
+  mapZoom:["Zoom in","Now zoom with the mouse wheel, the + button or the + key. The ⌂ button (or the 0 key) goes back to the starting view."],
+  mapClick:["Find the country","Click on {c}. Very small places show up as circles."],
+  mapInv:["Reverse map","Now the other way round: the place highlighted in yellow is the question. Pick its name from the options."],
+  sil:["Silhouette","Which place has this shape? Pick the right option."],
+  write:["Type","Type the name of the place with this flag and press Enter. Accents don't matter. Suggestions appear as you type."],
+  globle:["Hot or cold","There's a secret country. Type any two countries (for example Spain and Italy): the closer they are to the secret, the redder they turn. 0 km means it borders the secret."],
+  more:["Name them all and capitals","In Name them all you type every place you remember in a region before time runs out, and each one lights up on the map. With “Ask about: Capitals” you play capitals in Multiple choice and Type."],
+  formats:["Formats and difficulty","Normal: 5 lives. Time attack: 60 seconds to get as many as you can. Sudden death: one mistake and it's over. Study: no lives or timer, to learn calmly. On Hard the options look more alike and there are 6."],
+  review:["Review and track your progress","The game remembers what you get wrong. “Review my mistakes” builds a game from those flags, and Stats shows a map of what you've mastered and your achievements 🏆."],
+  end:["🎓 Done! Now you know how to play","Shortcuts: 1–6 pick an option · Enter or space goes to the next one · Esc or P pauses · arrows, + / − and 0 move the map. Good luck!"],
+  good:"✓ Well done!", bad:"Almost: the right answer is marked in green. Tap Next to continue."},
+ pt:{welcome:["👋 Olá! Vou mostrar como se joga","Vamos percorrer o menu e testar cada modo com perguntas de treino, que não contam para seus recordes nem estatísticas. Saia quando quiser com Sair ou Esc."],
+  modes:["Modos de jogo","Alternativas: escolha entre 4 opções. Mapa: localize lugares no mapa-múndi. Silhueta: reconheça a forma. Escrever: digite a resposta. Quente ou frio: adivinhe um país secreto pela distância. Nomear todos: escreva todos que lembrar contra o relógio."],
+  options:["Monte sua partida","Aqui você escolhe bandeiras ou capitais, o tipo de pergunta, o formato, a dificuldade, a região (ou o mundo inteiro), quais bandeiras entram e quantas perguntas haverá."],
+  opts:["Treino: alternativas","Escolha a bandeira de {c}. Clique nela ou use as teclas 1–4."],
+  hud:["Pontos, sequência e vidas","No topo você vê a pergunta atual, a sequência, os pontos e as vidas (5 no formato normal). Responder rápido dá mais pontos e cada sequência soma um extra. Nas partidas normais também corre um relógio por pergunta."],
+  mapDrag:["Treino: o mapa","Arraste o mapa com o mouse para se mover. As setas do teclado também funcionam."],
+  mapZoom:["Aproxime","Agora dê zoom com a roda do mouse, o botão + ou a tecla +. O botão ⌂ (ou a tecla 0) volta à vista inicial."],
+  mapClick:["Localize o país","Clique em {c}. Lugares muito pequenos aparecem como círculos."],
+  mapInv:["Mapa inverso","Agora ao contrário: o lugar marcado em amarelo é a pergunta. Escolha o nome entre as opções."],
+  sil:["Silhueta","De qual lugar é esta forma? Escolha a opção certa."],
+  write:["Escrever","Escreva o nome do lugar desta bandeira e aperte Enter. Acentos não importam. Enquanto você escreve aparecem sugestões."],
+  globle:["Quente ou frio","Há um país secreto. Escreva dois países quaisquer (por exemplo Espanha e Itália): quanto mais perto do segredo, mais vermelhos ficam. 0 km significa que faz fronteira com ele."],
+  more:["Nomear todos e capitais","Em Nomear todos você escreve todos os lugares que lembrar de uma região antes que o tempo acabe, e eles se pintam no mapa. Com “Pergunta sobre: Capitais” você joga com capitais em Alternativas e Escrever."],
+  formats:["Formatos e dificuldade","Normal: 5 vidas. Contra o relógio: 60 segundos para acertar o máximo possível. Morte súbita: um erro e acabou. Estudo: sem vidas nem relógio, para aprender com calma. No Difícil as opções se parecem mais e são 6."],
+  review:["Revise e veja seu progresso","O jogo lembra onde você erra. “Revisar meus erros” monta uma partida com essas bandeiras, e em Estatísticas você vê um mapa do que domina e suas conquistas 🏆."],
+  end:["🎓 Pronto! Agora você sabe jogar","Atalhos: 1–6 escolhem a opção · Enter ou espaço passa para a próxima · Esc ou P pausa · setas, + / − e 0 movem o mapa. Boa sorte!"],
+  good:"✓ Muito bem!", bad:"Quase: a resposta certa ficou marcada em verde. Toque em Próximo para continuar."}
+};
+const ANSWERED = ["right","wrong"];
+const TUTSTEPS = [
+ {id:"welcome"},
+ {id:"modes", el:"#gModo", menu:true},
+ {id:"options", el:".startGrid", menu:true},
+ {id:"opts", el:"#qwrap .opts", game:{modo:"opts", tipo:"name", code:"cl"}, wait:ANSWERED},
+ {id:"hud", el:".hud", game:{modo:"opts", tipo:"name", code:"cl", keep:true}},
+ {id:"mapDrag", el:"#mapBox", game:{modo:"map", tipo:"name", code:"br"}, wait:["drag","arrow"]},
+ {id:"mapZoom", el:"#mapBox", game:{modo:"map", tipo:"name", code:"br"}, wait:["zoomin"]},
+ {id:"mapClick", el:"#mapBox", game:{modo:"map", tipo:"name", code:"br"}, wait:ANSWERED},
+ {id:"mapInv", el:"#game", game:{modo:"map", tipo:"map2name", code:"jp"}, wait:ANSWERED},
+ {id:"sil", el:"#qwrap .opts", game:{modo:"sil", tipo:"name", code:"it"}, wait:ANSWERED},
+ {id:"write", el:"#qwrap", game:{modo:"write", tipo:"flagW", code:"pe"}, wait:ANSWERED},
+ {id:"globle", el:"#game", game:{modo:"globle", code:"tr"}, wait:["guess","globleWin"], need:2},
+ {id:"more", el:"#gModo", menu:true},
+ {id:"formats", el:"#gFormato", menu:true},
+ {id:"review", el:"#reviewRow", menu:true},
+ {id:"end"}
+];
+let TUT = null;
+const tutX = () => TUTX[S.lang] || TUTX.es;
+function syncChips(){
+  document.querySelectorAll(".chips[data-key]").forEach(box => box.querySelectorAll(".chip").forEach(c => c.classList.toggle("on", c.dataset.v===cfg[box.dataset.key])));
+  syncMode();
+}
+function tutStart(){
+  store.set("banderas-tutorial-visto", "1"); $("helpTip").classList.add("hidden");
+  TUT = {i:0, bak:{...cfg}, done:false, count:0, msg:"", timer:null};
+  window.scrollTo(0,0);
+  tutGo(0);
+}
+function tutLeaveGame(){
+  clearInterval(timer); clearTimeout(autoNext); answered = true; keys.clear();
+  if (inGame()){ homeMap(); show("start"); }
+}
+function tutGo(i){
+  if (!TUT) return;
+  clearTimeout(TUT.timer);
+  TUT.i = Math.max(0, Math.min(TUTSTEPS.length-1, i)); TUT.done = false; TUT.count = 0; TUT.msg = "";
+  const st = TUTSTEPS[TUT.i];
+  if (st.game){
+    const g = st.game;
+    const same = inGame() && G.tutorial && G.modo===g.modo && cur && cur.code===g.code && cur.tipo===(g.tipo||cur.tipo);
+    if (!(same && (g.keep || !answered)) && !(g.modo==="globle" && inGame() && G.tutorial && G.modo==="globle" && !answered)){
+      Object.assign(cfg, {modo:g.modo, sobre:"flags", formato:"normal", dif:"normal", reg:"world", set:"all"});
+      if (g.tipo) cfg.tipo = g.tipo;
+      TUT.tipo = g.tipo || null; TUT.secret = g.modo==="globle" ? g.code : null;
+      start(false, [g.code]);
+    }
+  } else {
+    tutLeaveGame();
+    if (st.menu){ Object.assign(cfg, TUT.bak, {modo:"opts", formato:"normal"}); syncChips(); }
+  }
+  if (!st.wait) TUT.done = true;
+  const e = st.el && document.querySelector(st.el);
+  if (e) e.scrollIntoView({block:"center", behavior:"instant"});
+  ["tutHole","tutBubble"].forEach(id => $(id).classList.remove("hidden"));
+  $("tutBlock").classList.toggle("hidden", !!st.wait);   // en las prácticas se puede tocar la página
+  tutRender();
+  setTimeout(tutPlace, 60); setTimeout(tutPlace, 450);
+}
+function tutRender(){
+  if (!TUT) return;
+  const st = TUTSTEPS[TUT.i], X = tutX(), [title, text] = X[st.id];
+  const code = st.game && st.game.code;
+  $("tutTitle").textContent = title;
+  $("tutText").innerHTML = "";
+  $("tutText").appendChild(document.createTextNode(code ? text.replace("{c}", nm(code)) : text));
+  const extra = TUT.msg ? X[TUT.msg] : (st.wait && !TUT.done ? t("tWaiting") : "");
+  if (extra){ $("tutText").appendChild(document.createElement("br")); $("tutText").appendChild(el("span","tutDo", extra)); }
+  $("tutStep").textContent = (TUT.i+1) + " / " + TUTSTEPS.length;
+  $("tutPrev").disabled = TUT.i===0;
+  $("tutNext").disabled = !TUT.done;
+  $("tutNext").textContent = TUT.i===TUTSTEPS.length-1 ? t("tDone") : t("tNext");
+  tutPlace();
+}
+function tutPlace(){
+  if (!TUT) return;
+  const st = TUTSTEPS[TUT.i], hole = $("tutHole"), bub = $("tutBubble");
+  const e = st.el && document.querySelector(st.el);
+  const W = innerWidth, H = innerHeight, bw = bub.offsetWidth, bh = bub.offsetHeight, m = 12;
+  if (!e || !e.offsetParent){
+    hole.classList.add("none");
+    bub.style.left = (W-bw)/2 + "px"; bub.style.top = Math.max(m, (H-bh)/2) + "px";
+    return;
+  }
+  hole.classList.remove("none");
+  const r = e.getBoundingClientRect(), p = 6;
+  Object.assign(hole.style, {left:(r.left-p)+"px", top:(r.top-p)+"px", width:(r.width+2*p)+"px", height:(r.height+2*p)+"px"});
+  let top;
+  if (r.bottom + p + m + bh <= H) top = r.bottom + p + m;
+  else if (r.top - p - m - bh >= 0) top = r.top - p - m - bh;
+  else top = m;   // no cabe afuera: arriba de la pantalla, donde suele estar la pregunta (la burbuja ya la repite)
+  const left = Math.max(m, Math.min(W - bw - m, r.left + r.width/2 - bw/2));
+  bub.style.left = left + "px"; bub.style.top = top + "px";
+}
+function tutHook(ev){
+  if (!TUT) return;
+  if (ev==="next"){ if (TUT.done) $("tutNext").click(); return; }
+  if (TUT.done) return;
+  const st = TUTSTEPS[TUT.i];
+  if (!st.wait || !st.wait.includes(ev)) return;
+  if (++TUT.count < (st.need||1) && ev!=="globleWin") return;
+  TUT.done = true;
+  TUT.msg = ev==="wrong" ? "bad" : "good";
+  tutRender();
+  if (ev!=="wrong"){ const i = TUT.i; TUT.timer = setTimeout(() => { if (TUT && TUT.i===i) tutGo(i+1); }, ANSWERED.includes(ev) ? 1700 : 900); }
+}
+function tutEnd(finished){
+  if (!TUT) return;
+  const bak = TUT.bak; clearTimeout(TUT.timer); TUT = null;
+  ["tutHole","tutBubble","tutBlock"].forEach(id => $(id).classList.add("hidden"));
+  tutLeaveGame(); G.tutorial = false;
+  Object.assign(cfg, bak); syncChips();
+  if (finished) unlock("tutorial");
+}
+$("helpBtn").onclick = tutStart;
+$("tutPrev").onclick = () => tutGo(TUT.i-1);
+$("tutNext").onclick = () => { if (!TUT.done) return; if (TUT.i===TUTSTEPS.length-1) tutEnd(true); else tutGo(TUT.i+1); };
+$("tutExit").onclick = () => tutEnd(false);
+// La burbuja sigue al elemento si cambia de tamaño (imágenes que cargan, mapa, etc.)
+(function tutLoop(){ if (TUT) tutPlace(); requestAnimationFrame(tutLoop); })();
+if (!store.get("banderas-tutorial-visto")) $("helpTip").classList.remove("hidden");
+
+syncSettingsUI();
+applyLang();
+</script>
+</body>
+</html>
