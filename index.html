@@ -34,7 +34,9 @@
   .secs.low{color:var(--bad);font-weight:700}
   .q{text-align:center;font-size:1.15rem;margin:4px 0 14px}
   .flagbox{display:flex;justify-content:center;align-items:center;height:240px;margin-bottom:18px}
-  .flagbox img{max-height:230px;max-width:100%;border-radius:6px;box-shadow:0 4px 18px rgba(0,0,0,.5);background:#fff}
+  .flagbox img{max-height:230px;max-width:100%;border-radius:6px;box-shadow:0 4px 18px rgba(0,0,0,.5)}
+  /* Sin fondo blanco detrás de las banderas: se asomaba por los bordes y las esquinas. Nepal no es rectangular: la sombra sigue su forma */
+  img[src$="/np.svg"]{border-radius:0!important;box-shadow:none!important;filter:drop-shadow(0 2px 5px rgba(0,0,0,.45))}
   .target{font-size:1.8rem;font-weight:700;text-align:center;margin:10px 0 22px;color:var(--acc)}
   .opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
   .opt{background:var(--card2);border:2px solid transparent;color:var(--txt);border-radius:12px;padding:14px 12px;font-size:1rem;cursor:pointer;text-align:left;display:flex;align-items:center;gap:10px;min-height:60px}
@@ -42,7 +44,7 @@
   .opt .k{flex:none;width:26px;height:26px;border-radius:50%;background:rgba(127,127,127,.18);display:flex;align-items:center;justify-content:center;font-size:.8rem;color:var(--mut)}
   .opt.flagopt{justify-content:center;padding:10px;min-height:130px;position:relative}
   .opt.flagopt .k{position:absolute;top:8px;left:8px}
-  .opt.flagopt img{max-height:110px;max-width:100%;border-radius:4px;background:#fff}
+  .opt.flagopt img{max-height:110px;max-width:100%;border-radius:4px}
   .opt.ok{border-color:var(--ok);background:var(--okbg)}
   .opt.bad{border-color:var(--bad);background:var(--badbg)}
   .opt .lbl{display:block;font-size:.8rem;color:var(--mut);margin-top:4px}
@@ -56,7 +58,7 @@
   .stats span{color:var(--mut);font-size:.8rem}
   .misses{max-height:320px;overflow:auto;margin-bottom:16px}
   .miss{display:flex;align-items:center;gap:12px;padding:8px;border-bottom:1px solid var(--card2)}
-  .miss img{width:60px;border-radius:3px;background:#fff}
+  .miss img{width:60px;border-radius:3px}
   .miss small{color:var(--mut);display:block}
   .row{display:flex;gap:10px}
   .row .btn{flex:1}
@@ -79,10 +81,10 @@
   .lrow{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:10px 8px;border:0;border-bottom:1px solid var(--card2);background:none;color:var(--txt);font-size:1rem;text-align:left;cursor:pointer;border-radius:8px}
   .lrow:hover{background:var(--card2)}
   .lrow small{display:block;color:var(--mut);font-size:.8rem}
-  .lrow img{flex:none;width:52px;height:auto;border-radius:3px;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+  .lrow img{flex:none;width:52px;height:auto;border-radius:3px;box-shadow:0 1px 4px rgba(0,0,0,.3)}
   .zoomov{flex-direction:column;cursor:pointer}
   .zoombox{display:flex;flex-direction:column;align-items:center;gap:10px;max-width:92vw}
-  #zoomImg{max-width:88vw;max-height:70vh;border-radius:6px;background:#fff;box-shadow:0 10px 40px rgba(0,0,0,.6);cursor:default}
+  #zoomImg{max-width:88vw;max-height:70vh;border-radius:6px;box-shadow:0 10px 40px rgba(0,0,0,.6);cursor:default}
   #zoomName{color:#d7e1f2;font-size:.9rem;cursor:default}
   .fblink{font:inherit;color:inherit;background:none;border:0;padding:4px 2px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
   .cmpbox{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:22px 28px;cursor:default}
@@ -103,7 +105,7 @@
   .mq{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;margin:0 0 10px;min-height:44px}
   .mq .q{margin:0}
   .mq .target{margin:0;font-size:1.6rem}
-  .mq img{height:64px;border-radius:4px;background:#fff;box-shadow:0 3px 12px rgba(0,0,0,.45)}
+  .mq img{height:64px;border-radius:4px;box-shadow:0 3px 12px rgba(0,0,0,.45)}
   #mapBox{position:relative;height:max(300px,calc(100vh - 400px));border-radius:12px;overflow:hidden;background:var(--sea);user-select:none}
   #mapSvg{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
   #mapSvg.drag{cursor:grabbing}
@@ -129,13 +131,14 @@
   .modes .ic{font-size:2.3rem;line-height:1;flex:none;width:1.35em;text-align:center}
   .modes b{display:block;font-size:1.2rem}
   .modes small{display:block;margin-top:3px;font-size:.9rem;color:var(--mut)}
-  .homeRow{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:22px}
-  .homeRow .btn{margin:0;padding:11px 8px;font-size:.92rem;font-weight:600}
+  .homeRow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:22px}
+  .homeRow .btn{margin:0;padding:13px 8px;font-size:.95rem;font-weight:600}
+  #learnBtn{background:var(--acc2);color:#06172e;font-weight:800}
   body.setup .wrap{max-width:1120px;padding-top:16px}
   body.setup .sub{margin-bottom:20px}
   .startGrid{display:flex;gap:16px;align-items:stretch;justify-content:center}
   .band{flex:1 1 0;max-width:540px;background:var(--card);border-radius:16px;padding:0 20px 20px;overflow:hidden;box-shadow:0 8px 30px var(--shadow)}
-  .band h2{margin:0 -20px 20px;padding:12px 20px;background:var(--acc);color:#1a1300;font-size:1.25rem;font-weight:800}
+  .band h2{margin:0 -20px 20px;padding:12px 20px;background:var(--acc2);color:#06172e;font-size:1.25rem;font-weight:800}
   .band .opt-group{margin-bottom:24px}
   .band .opt-group:last-child{margin-bottom:0}
   .band h3{color:var(--txt);font-size:1rem;font-weight:700;text-transform:none;letter-spacing:0}
@@ -221,7 +224,7 @@
     .modes{grid-template-columns:1fr;gap:10px}
     .modes .chip,.modes .chip.on{padding:13px 14px}
     .modes .ic{font-size:1.9rem}
-    .homeRow{grid-template-columns:1fr}
+    .homeRow .btn{padding:11px 6px;font-size:.88rem}
     .band{padding:0 16px 16px}
     .band h2{margin:0 -16px 16px;padding:10px 16px}
     h1{font-size:1.3rem;padding:0 50px}
@@ -255,7 +258,8 @@
   <div id="start">
     <!-- Pantalla 1: solo elegir el modo -->
     <div id="home">
-      <h2 class="pick" data-i18n="pickMode"></h2>
+      <div id="learnHead" class="hidden"><h1>📖 <span data-i18n="learn"></span></h1><p class="sub" data-i18n="learnSub"></p></div>
+      <h2 class="pick" id="pick"></h2>
       <div class="chips modes" data-key="modo" id="gModo">
         <button class="chip" data-v="opts"><span class="ic">🚩</span><span><b data-i18n="modeOpts"></b><small data-i18n="mdOpts"></small></span></button>
         <button class="chip" data-v="map"><span class="ic">🗺️</span><span><b data-i18n="modeMap"></b><small data-i18n="mdMap"></small></span></button>
@@ -265,6 +269,7 @@
         <button class="chip" data-v="nameall"><span class="ic">📝</span><span><b data-i18n="modeNameAll"></b><small data-i18n="mdNameAll"></small></span></button>
       </div>
       <div class="homeRow">
+        <button class="btn sec" id="learnBtn">📖 <span data-i18n="learn"></span></button>
         <button class="btn sec" id="statsBtn" data-i18n="statsBtn"></button>
         <button class="btn sec" id="listBtn" data-i18n="listBtn"></button>
         <button class="btn sec" id="setBtn" data-i18n="settingsBtn"></button>
@@ -275,7 +280,7 @@
       <h1 id="setupTitle"></h1>
       <p class="sub" id="setupSub"></p>
       <div class="startGrid">
-      <section class="band" id="bAsk"><h2 data-i18n="secAsk"></h2>
+      <section class="band" id="bAsk"><h2><span aria-hidden="true">❓</span> <span data-i18n="secAsk"></span></h2>
       <div class="opt-group" id="gSobre"><h3 data-i18n="about"></h3>
         <div class="chips" data-key="sobre">
           <button class="chip on" data-v="flags" data-i18n="aFlags"></button>
@@ -290,7 +295,7 @@
           <button class="chip" data-v="hard" data-i18n="dHard"></button>
         </div></div>
       </section>
-      <section class="band" id="bPlay"><h2 data-i18n="secPlay"></h2>
+      <section class="band" id="bPlay"><h2><span aria-hidden="true">🎮</span> <span id="secPlay"></span></h2>
       <div class="opt-group" id="gFormato"><h3 data-i18n="format"></h3>
         <div class="chips" data-key="formato">
           <button class="chip on" data-v="normal" data-i18n="fNormal"></button>
@@ -331,7 +336,7 @@
           <button class="chip" data-v="0" data-i18n="noLimit"></button>
         </div></div>
       </section>
-      <section class="band" id="bWhich"><h2 data-i18n="secWhich"></h2>
+      <section class="band" id="bWhich"><h2><span aria-hidden="true">🌍</span> <span data-i18n="secWhich"></span></h2>
       <div class="opt-group" id="gReg"><h3 data-i18n="region"></h3>
         <div class="chips" data-key="reg">
           <button class="chip on" data-v="world" data-i18n="rWorld"></button>
@@ -349,7 +354,7 @@
         </div></div>
       </section>
       </div>
-      <div class="goBar"><button class="btn" id="go" data-i18n="play"></button></div>
+      <div class="goBar"><button class="btn" id="go"></button></div>
       <button class="btn sec" id="reviewBtn"></button>
       <div class="best" id="best"></div>
     </div>
@@ -620,7 +625,7 @@ const T2 = {
   sil2name:"Silueta → nombre",sil2flag:"Silueta → bandera",map2name:"Mapa → nombre",map2flag:"Mapa → bandera",
   c2cap:"País → capital",cap2c:"Capital → país",flagW:"Bandera → escribir país",c2capW:"País → escribir capital",cap2cW:"Capital → escribir país",
   format:"Formato",fNormal:"Normal (5 vidas)",fCrono:"⏱️ Contrarreloj 60 s",fSudden:"💀 Muerte súbita",fStudy:"📖 Estudio",
-  pickMode:"¿Qué quieres jugar?",mdOpts:"Elige la bandera correcta",mdMap:"Encuentra países en el mapa",mdSil:"Reconoce países por su forma",mdWrite:"Escribe la respuesta",mdGloble:"Descubre el país secreto",mdNameAll:"Escribe todos los que recuerdes",secAsk:"Qué te pregunto",secPlay:"Cómo juegas",secWhich:"Qué lugares entran",timeShort:"Tiempo por pregunta",timeTotal:"Tiempo total",difficulty:"Alternativas",dEasy:"Al azar",dNormal:"Parecidas",dHard:"Muy parecidas (6)",twinToo:"También es la bandera de {c}",
+  pickMode:"¿Qué quieres jugar?",learn:"Aprender",learnSub:"Sin vidas ni reloj: practica con calma",pickLearn:"¿Qué quieres practicar?",secLearn:"Cuánto practicas",goLearn:"¡Empezar!",mdOpts:"Elige la bandera correcta",mdMap:"Encuentra países en el mapa",mdSil:"Reconoce países por su forma",mdWrite:"Escribe la respuesta",mdGloble:"Descubre el país secreto",mdNameAll:"Escribe todos los que recuerdes",secAsk:"Qué te pregunto",secPlay:"Cómo juegas",secWhich:"Qué lugares entran",timeShort:"Tiempo por pregunta",timeTotal:"Tiempo total",difficulty:"Alternativas",dEasy:"Al azar",dNormal:"Parecidas",dHard:"Muy parecidas (6)",twinToo:"También es la bandera de {c}",
   nameTime:"Tiempo para nombrar todos",reviewBtn:"🔁 Repasar mis errores",statsBtn:"📊 Estadísticas y logros",
   whichMarked:"¿Qué lugar está marcado en el mapa?",whichSil:"¿De qué lugar es esta silueta?",capOf:"¿Cuál es la capital de…",countryOfCap:"¿De qué lugar es capital…",
   writeFlag:"Escribe el nombre del lugar de esta bandera",writeCap:"Escribe la capital de…",writeCountry:"Escribe el lugar cuya capital es…",
@@ -642,7 +647,7 @@ const T2 = {
   sil2name:"Silhouette → name",sil2flag:"Silhouette → flag",map2name:"Map → name",map2flag:"Map → flag",
   c2cap:"Country → capital",cap2c:"Capital → country",flagW:"Flag → type country",c2capW:"Country → type capital",cap2cW:"Capital → type country",
   format:"Format",fNormal:"Normal (5 lives)",fCrono:"⏱️ Time attack 60 s",fSudden:"💀 Sudden death",fStudy:"📖 Study",
-  pickMode:"What do you want to play?",mdOpts:"Pick the right flag",mdMap:"Find countries on the map",mdSil:"Recognize countries by shape",mdWrite:"Type the answer",mdGloble:"Discover the secret country",mdNameAll:"Type all you remember",secAsk:"What to ask",secPlay:"How to play",secWhich:"Which places",timeShort:"Time per question",timeTotal:"Total time",difficulty:"Answer options",dEasy:"Random",dNormal:"Similar",dHard:"Very similar (6)",twinToo:"Same flag as {c}",
+  pickMode:"What do you want to play?",learn:"Learn",learnSub:"No lives or timer: practice calmly",pickLearn:"What do you want to practice?",secLearn:"How much to practice",goLearn:"Start!",mdOpts:"Pick the right flag",mdMap:"Find countries on the map",mdSil:"Recognize countries by shape",mdWrite:"Type the answer",mdGloble:"Discover the secret country",mdNameAll:"Type all you remember",secAsk:"What to ask",secPlay:"How to play",secWhich:"Which places",timeShort:"Time per question",timeTotal:"Total time",difficulty:"Answer options",dEasy:"Random",dNormal:"Similar",dHard:"Very similar (6)",twinToo:"Same flag as {c}",
   nameTime:"Time to name them all",reviewBtn:"🔁 Review my mistakes",statsBtn:"📊 Stats and achievements",
   whichMarked:"Which place is highlighted on the map?",whichSil:"Which place has this silhouette?",capOf:"What is the capital of…",countryOfCap:"Which place has the capital…",
   writeFlag:"Type the name of the place with this flag",writeCap:"Type the capital of…",writeCountry:"Type the place whose capital is…",
@@ -664,7 +669,7 @@ const T2 = {
   sil2name:"Silhueta → nome",sil2flag:"Silhueta → bandeira",map2name:"Mapa → nome",map2flag:"Mapa → bandeira",
   c2cap:"País → capital",cap2c:"Capital → país",flagW:"Bandeira → escrever país",c2capW:"País → escrever capital",cap2cW:"Capital → escrever país",
   format:"Formato",fNormal:"Normal (5 vidas)",fCrono:"⏱️ Contra o relógio 60 s",fSudden:"💀 Morte súbita",fStudy:"📖 Estudo",
-  pickMode:"O que você quer jogar?",mdOpts:"Escolha a bandeira certa",mdMap:"Encontre países no mapa",mdSil:"Reconheça países pela forma",mdWrite:"Escreva a resposta",mdGloble:"Descubra o país secreto",mdNameAll:"Escreva todos que lembrar",secAsk:"O que perguntar",secPlay:"Como jogar",secWhich:"Quais lugares entram",timeShort:"Tempo por pergunta",timeTotal:"Tempo total",difficulty:"Alternativas",dEasy:"Aleatórias",dNormal:"Parecidas",dHard:"Muito parecidas (6)",twinToo:"Mesma bandeira: {c}",
+  pickMode:"O que você quer jogar?",learn:"Aprender",learnSub:"Sem vidas nem relógio: pratique com calma",pickLearn:"O que você quer praticar?",secLearn:"Quanto praticar",goLearn:"Começar!",mdOpts:"Escolha a bandeira certa",mdMap:"Encontre países no mapa",mdSil:"Reconheça países pela forma",mdWrite:"Escreva a resposta",mdGloble:"Descubra o país secreto",mdNameAll:"Escreva todos que lembrar",secAsk:"O que perguntar",secPlay:"Como jogar",secWhich:"Quais lugares entram",timeShort:"Tempo por pergunta",timeTotal:"Tempo total",difficulty:"Alternativas",dEasy:"Aleatórias",dNormal:"Parecidas",dHard:"Muito parecidas (6)",twinToo:"Mesma bandeira: {c}",
   nameTime:"Tempo para nomear todos",reviewBtn:"🔁 Revisar meus erros",statsBtn:"📊 Estatísticas e conquistas",
   whichMarked:"Qual lugar está marcado no mapa?",whichSil:"De qual lugar é esta silhueta?",capOf:"Qual é a capital de…",countryOfCap:"De qual lugar é a capital…",
   writeFlag:"Escreva o nome do lugar desta bandeira",writeCap:"Escreva a capital de…",writeCountry:"Escreva o lugar cuja capital é…",
@@ -934,6 +939,14 @@ const SHOWN = {gSobre:["opts","write"], gTipo:["opts","map","sil","write"], gFor
   gCount:["opts","map","sil","write"], gTime:["opts","sil"], gMapTime:["map","write"], gNameTime:["nameall"]};
 // Al ubicar en el mapa no hay alternativas, así que ahí esa opción no se muestra ni separa récords
 const hasOpts = () => cfg.modo!=="map" || !["name","flag"].includes(cfg.tipo);
+// Aprender: el mismo menú, siempre en formato Estudio (sin vidas, reloj ni récords)
+let LEARN = false, playFormat = "normal";
+function setLearn(on){
+  if (on===LEARN) return;
+  LEARN = on;
+  if (on){ playFormat = cfg.formato; cfg.formato = "study"; } else cfg.formato = playFormat;
+  syncChips();
+}
 function syncMode(){
   const tl = tipos();
   if (tl.length && !tl.some(x => x[0]===cfg.tipo)) cfg.tipo = tl[0][0];
@@ -945,12 +958,16 @@ function syncMode(){
     if (id==="gCount" && cfg.formato==="crono") on = false;
     if (id==="gSobre" && !HAS_CAPS) on = false;
     if (id==="gDif" && !hasOpts()) on = false;
+    if (LEARN && (id==="gFormato" || id==="gNameTime")) on = false;
     $(id).classList.toggle("hidden", !on);
   });
   document.querySelectorAll(".band").forEach(s => s.classList.toggle("hidden", !s.querySelector(".opt-group:not(.hidden)")));
   const card = document.querySelector(`#gModo [data-v="${cfg.modo}"]`);
   $("setupTitle").textContent = card.querySelector(".ic").textContent + " " + card.querySelector("b").textContent;
-  $("setupSub").textContent = card.querySelector("small").textContent;
+  $("setupSub").textContent = LEARN ? t("learn") + " · " + t("learnSub") : card.querySelector("small").textContent;
+  $("pick").textContent = t(LEARN ? "pickLearn" : "pickMode");
+  $("secPlay").textContent = t(LEARN ? "secLearn" : "secPlay");
+  $("go").textContent = t(LEARN ? "goLearn" : "play");
   refreshMenu();
 }
 
@@ -1071,17 +1088,19 @@ const mapShown = () => inGame() && (G.modo==="map" || G.modo==="globle" || G.mod
 const screenIs = s => !$(s).classList.contains("hidden");
 // El menú tiene dos pantallas: "home" (elegir el modo) y "setup" (armar la partida)
 let menuStep = "home";
+function leaveLearn(){ setLearn(false); showMenu("home"); }
 function showMenu(step){ menuStep = step; show("start"); refreshMenu(); window.scrollTo(0,0); }
 function show(screen){
-  const setup = screen==="start" && menuStep==="setup";
+  const setup = screen==="start" && menuStep==="setup", learnHome = screen==="start" && !setup && LEARN;
+  $("learnHead").classList.toggle("hidden", !learnHome); document.querySelector(".homeRow").classList.toggle("hidden", learnHome);
   $("home").classList.toggle("hidden", setup); $("setup").classList.toggle("hidden", !setup);
   document.body.classList.toggle("setup", setup);
   ["start","game","end","list","stats"].forEach(id => $(id).classList.toggle("hidden", id!==screen));
-  $("hdr").classList.toggle("hidden", screen!=="start" || setup);
-  $("back").classList.toggle("hidden", screen==="start" && !setup);
+  $("hdr").classList.toggle("hidden", screen!=="start" || setup || learnHome);
+  $("back").classList.toggle("hidden", screen==="start" && !setup && !learnHome);
   $("pauseBtn").classList.toggle("hidden", screen!=="game");
-  $("helpBtn").classList.toggle("hidden", screen!=="start");
-  if (screen!=="start" || setup) $("helpTip").classList.add("hidden");
+  $("helpBtn").classList.toggle("hidden", screen!=="start" || LEARN);
+  if (screen!=="start" || setup || learnHome) $("helpTip").classList.add("hidden");
   document.body.classList.toggle("mapmode", screen==="game" && mapShown());
   if (screen!=="game"){ keys.clear(); document.body.classList.remove("mapopts"); }
 }
@@ -1193,14 +1212,16 @@ function goMenu(step){
   clearInterval(timer); clearTimeout(autoNext); answered = true; paused = false; settingsFrom = null;
   $("pauseOv").classList.add("hidden"); $("setOv").classList.add("hidden");
   if (TUT) tutEnd(false);
-  homeMap(); showMenu(step==="setup" ? "setup" : "home");
+  homeMap();
+  if (step==="setup") showMenu("setup"); else leaveLearn();
 }
 $("pauseBtn").onclick = pause;
 $("resumeBtn").onclick = resume;
 $("pSetBtn").onclick = () => openSettings("pause");
 $("pMenuBtn").onclick = () => goMenu();
 // La flecha retrocede un paso: del juego a armar la partida, y de ahí al inicio
-$("back").onclick = () => goMenu(!TUT && (inGame() || screenIs("end")) ? "setup" : "home");
+$("learnBtn").onclick = () => { setLearn(true); showMenu("home"); };
+$("back").onclick = () => screenIs("start") && menuStep==="setup" ? showMenu("home") : goMenu(!TUT && (inGame() || screenIs("end")) ? "setup" : "home");
 $("menu").onclick = () => goMenu();
 $("gModo").addEventListener("click", e => { if (e.target.closest(".chip")) showMenu("setup"); });
 document.addEventListener("visibilitychange", () => { if (document.hidden && inGame() && !answered) pause(); });
@@ -1807,7 +1828,7 @@ function nameAllStart(){
   row.appendChild(gu); w.appendChild(row);
   NA.input = a.inp; setTimeout(() => a.inp.focus(), 50);
   $("hint").classList.remove("hidden");
-  setClock((+S.nameTime||0)*60, () => nameAllEnd(false));
+  setClock(LEARN ? 0 : (+S.nameTime||0)*60, () => nameAllEnd(false));
   nameAllLabels();
 }
 function nameAllEnd(complete){
@@ -1943,7 +1964,7 @@ document.addEventListener("keydown", e => {
   if (!$("setOv").classList.contains("hidden")){ if (e.key==="Escape") closeSettings(); return; }
   if (paused){ if (e.key==="Escape" || e.key.toLowerCase()==="p") resume(); return; }
   const typing = e.target.tagName==="INPUT" || e.target.tagName==="SELECT";
-  if (!inGame()){ if (e.key==="Escape" && screenIs("start") && menuStep==="setup") showMenu("home"); return; }
+  if (!inGame()){ if (e.key==="Escape" && screenIs("start")){ if (menuStep==="setup") showMenu("home"); else if (LEARN) leaveLearn(); } return; }
   if (e.key==="Escape" || (!typing && e.key.toLowerCase()==="p")){ pause(); return; }
   if (typing || e.target.closest?.(".fblink")) return;
   if (mapShown() && mapKey(e)) return;
