@@ -133,7 +133,6 @@
   .modes small{display:block;margin-top:3px;font-size:.9rem;color:var(--mut)}
   .homeRow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:22px}
   .homeRow .btn{margin:0;padding:13px 8px;font-size:.95rem;font-weight:600}
-  #learnBtn{background:var(--acc2);color:#06172e;font-weight:800}
   body.setup .wrap{max-width:1120px;padding-top:16px}
   body.setup .sub{margin-bottom:20px}
   .startGrid{display:flex;gap:16px;align-items:stretch;justify-content:center}
@@ -189,6 +188,11 @@
   .toastbox{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:60;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
   .toast{background:var(--acc);color:#1a1300;font-weight:700;padding:10px 18px;border-radius:12px;box-shadow:0 8px 24px var(--shadow);animation:toastIn .35s ease-out}
   .toast small{display:block;font-weight:500}
+  /* Alerta de ortografía: se lee durante 1 segundo y se desvanece */
+  .spellbox{position:fixed;top:18%;left:50%;transform:translateX(-50%);z-index:60;pointer-events:none;width:max-content;max-width:92vw;text-align:center;background:var(--acc2);color:#06172e;padding:14px 26px;border-radius:16px;box-shadow:0 10px 34px rgba(0,0,0,.45);animation:spell 1.4s both}
+  .spellbox small{display:block;font-size:.95rem;font-weight:600}
+  .spellbox b{font-size:1.7rem;line-height:1.2}
+  @keyframes spell{0%{opacity:0}12%,84%{opacity:1}100%{opacity:0}}
   @keyframes toastIn{from{transform:translateY(-30px);opacity:0}to{transform:none;opacity:1}}
   .statnums{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0;text-align:center}
   .statnums div{background:var(--card2);border-radius:12px;padding:10px}
@@ -301,7 +305,6 @@
           <button class="chip on" data-v="normal" data-i18n="fNormal"></button>
           <button class="chip" data-v="crono" data-i18n="fCrono"></button>
           <button class="chip" data-v="sudden" data-i18n="fSudden"></button>
-          <button class="chip" data-v="study" data-i18n="fStudy"></button>
         </div></div>
       <div class="opt-group" id="gCount"><h3 data-i18n="count"></h3>
         <div class="chips" data-key="n">
@@ -624,8 +627,8 @@ const T2 = {
   about:"Pregunta sobre",aFlags:"Banderas",aCaps:"🏛️ Capitales",
   sil2name:"Silueta → nombre",sil2flag:"Silueta → bandera",map2name:"Mapa → nombre",map2flag:"Mapa → bandera",
   c2cap:"País → capital",cap2c:"Capital → país",flagW:"Bandera → escribir país",c2capW:"País → escribir capital",cap2cW:"Capital → escribir país",
-  format:"Formato",fNormal:"Normal (5 vidas)",fCrono:"⏱️ Contrarreloj 60 s",fSudden:"💀 Muerte súbita",fStudy:"📖 Estudio",
-  pickMode:"¿Qué quieres jugar?",learn:"Aprender",learnSub:"Sin vidas ni reloj: practica con calma",pickLearn:"¿Qué quieres practicar?",secLearn:"Cuánto practicas",goLearn:"¡Empezar!",mdOpts:"Elige la bandera correcta",mdMap:"Encuentra países en el mapa",mdSil:"Reconoce países por su forma",mdWrite:"Escribe la respuesta",mdGloble:"Descubre el país secreto",mdNameAll:"Escribe todos los que recuerdes",secAsk:"Qué te pregunto",secPlay:"Cómo juegas",secWhich:"Qué lugares entran",timeShort:"Tiempo por pregunta",timeTotal:"Tiempo total",difficulty:"Alternativas",dEasy:"Al azar",dNormal:"Parecidas",dHard:"Muy parecidas (6)",twinToo:"También es la bandera de {c}",
+  format:"Formato",fNormal:"Normal (5 vidas)",fCrono:"⏱️ Contrarreloj 60 s",fSudden:"💀 Muerte súbita",
+  pickMode:"¿Qué quieres jugar?",spell:"Se escribe así:",spellName:"Su nombre es:",ukParts:"El Reino Unido va por partes: escribe sus 4 países por separado",learn:"Aprender",learnSub:"Sin vidas ni reloj: practica con calma",pickLearn:"¿Qué quieres practicar?",secLearn:"Cuánto practicas",goLearn:"¡Empezar!",mdOpts:"Elige la bandera correcta",mdMap:"Encuentra países en el mapa",mdSil:"Reconoce países por su forma",mdWrite:"Escribe la respuesta",mdGloble:"Descubre el país secreto",mdNameAll:"Escribe todos los que recuerdes",secAsk:"Qué te pregunto",secPlay:"Cómo juegas",secWhich:"Qué lugares entran",timeShort:"Tiempo por pregunta",timeTotal:"Tiempo total",difficulty:"Alternativas",dEasy:"Al azar",dNormal:"Parecidas",dHard:"Muy parecidas (6)",twinToo:"También es la bandera de {c}",
   nameTime:"Tiempo para nombrar todos",reviewBtn:"🔁 Repasar mis errores",statsBtn:"📊 Estadísticas y logros",
   whichMarked:"¿Qué lugar está marcado en el mapa?",whichSil:"¿De qué lugar es esta silueta?",capOf:"¿Cuál es la capital de…",countryOfCap:"¿De qué lugar es capital…",
   writeFlag:"Escribe el nombre del lugar de esta bandera",writeCap:"Escribe la capital de…",writeCountry:"Escribe el lugar cuya capital es…",
@@ -646,8 +649,8 @@ const T2 = {
   about:"Ask about",aFlags:"Flags",aCaps:"🏛️ Capitals",
   sil2name:"Silhouette → name",sil2flag:"Silhouette → flag",map2name:"Map → name",map2flag:"Map → flag",
   c2cap:"Country → capital",cap2c:"Capital → country",flagW:"Flag → type country",c2capW:"Country → type capital",cap2cW:"Capital → type country",
-  format:"Format",fNormal:"Normal (5 lives)",fCrono:"⏱️ Time attack 60 s",fSudden:"💀 Sudden death",fStudy:"📖 Study",
-  pickMode:"What do you want to play?",learn:"Learn",learnSub:"No lives or timer: practice calmly",pickLearn:"What do you want to practice?",secLearn:"How much to practice",goLearn:"Start!",mdOpts:"Pick the right flag",mdMap:"Find countries on the map",mdSil:"Recognize countries by shape",mdWrite:"Type the answer",mdGloble:"Discover the secret country",mdNameAll:"Type all you remember",secAsk:"What to ask",secPlay:"How to play",secWhich:"Which places",timeShort:"Time per question",timeTotal:"Total time",difficulty:"Answer options",dEasy:"Random",dNormal:"Similar",dHard:"Very similar (6)",twinToo:"Same flag as {c}",
+  format:"Format",fNormal:"Normal (5 lives)",fCrono:"⏱️ Time attack 60 s",fSudden:"💀 Sudden death",
+  pickMode:"What do you want to play?",spell:"It's spelled:",spellName:"Its name is:",ukParts:"The United Kingdom goes in parts: type its 4 countries separately",learn:"Learn",learnSub:"No lives or timer: practice calmly",pickLearn:"What do you want to practice?",secLearn:"How much to practice",goLearn:"Start!",mdOpts:"Pick the right flag",mdMap:"Find countries on the map",mdSil:"Recognize countries by shape",mdWrite:"Type the answer",mdGloble:"Discover the secret country",mdNameAll:"Type all you remember",secAsk:"What to ask",secPlay:"How to play",secWhich:"Which places",timeShort:"Time per question",timeTotal:"Total time",difficulty:"Answer options",dEasy:"Random",dNormal:"Similar",dHard:"Very similar (6)",twinToo:"Same flag as {c}",
   nameTime:"Time to name them all",reviewBtn:"🔁 Review my mistakes",statsBtn:"📊 Stats and achievements",
   whichMarked:"Which place is highlighted on the map?",whichSil:"Which place has this silhouette?",capOf:"What is the capital of…",countryOfCap:"Which place has the capital…",
   writeFlag:"Type the name of the place with this flag",writeCap:"Type the capital of…",writeCountry:"Type the place whose capital is…",
@@ -668,8 +671,8 @@ const T2 = {
   about:"Pergunta sobre",aFlags:"Bandeiras",aCaps:"🏛️ Capitais",
   sil2name:"Silhueta → nome",sil2flag:"Silhueta → bandeira",map2name:"Mapa → nome",map2flag:"Mapa → bandeira",
   c2cap:"País → capital",cap2c:"Capital → país",flagW:"Bandeira → escrever país",c2capW:"País → escrever capital",cap2cW:"Capital → escrever país",
-  format:"Formato",fNormal:"Normal (5 vidas)",fCrono:"⏱️ Contra o relógio 60 s",fSudden:"💀 Morte súbita",fStudy:"📖 Estudo",
-  pickMode:"O que você quer jogar?",learn:"Aprender",learnSub:"Sem vidas nem relógio: pratique com calma",pickLearn:"O que você quer praticar?",secLearn:"Quanto praticar",goLearn:"Começar!",mdOpts:"Escolha a bandeira certa",mdMap:"Encontre países no mapa",mdSil:"Reconheça países pela forma",mdWrite:"Escreva a resposta",mdGloble:"Descubra o país secreto",mdNameAll:"Escreva todos que lembrar",secAsk:"O que perguntar",secPlay:"Como jogar",secWhich:"Quais lugares entram",timeShort:"Tempo por pergunta",timeTotal:"Tempo total",difficulty:"Alternativas",dEasy:"Aleatórias",dNormal:"Parecidas",dHard:"Muito parecidas (6)",twinToo:"Mesma bandeira: {c}",
+  format:"Formato",fNormal:"Normal (5 vidas)",fCrono:"⏱️ Contra o relógio 60 s",fSudden:"💀 Morte súbita",
+  pickMode:"O que você quer jogar?",spell:"Escreve-se assim:",spellName:"O nome é:",ukParts:"O Reino Unido vai por partes: escreva seus 4 países separadamente",learn:"Aprender",learnSub:"Sem vidas nem relógio: pratique com calma",pickLearn:"O que você quer praticar?",secLearn:"Quanto praticar",goLearn:"Começar!",mdOpts:"Escolha a bandeira certa",mdMap:"Encontre países no mapa",mdSil:"Reconheça países pela forma",mdWrite:"Escreva a resposta",mdGloble:"Descubra o país secreto",mdNameAll:"Escreva todos que lembrar",secAsk:"O que perguntar",secPlay:"Como jogar",secWhich:"Quais lugares entram",timeShort:"Tempo por pergunta",timeTotal:"Tempo total",difficulty:"Alternativas",dEasy:"Aleatórias",dNormal:"Parecidas",dHard:"Muito parecidas (6)",twinToo:"Mesma bandeira: {c}",
   nameTime:"Tempo para nomear todos",reviewBtn:"🔁 Revisar meus erros",statsBtn:"📊 Estatísticas e conquistas",
   whichMarked:"Qual lugar está marcado no mapa?",whichSil:"De qual lugar é esta silhueta?",capOf:"Qual é a capital de…",countryOfCap:"De qual lugar é a capital…",
   writeFlag:"Escreva o nome do lugar desta bandeira",writeCap:"Escreva a capital de…",writeCountry:"Escreva o lugar cuja capital é…",
@@ -748,6 +751,18 @@ const soundsLike = (map, q) => { if (q.length<4) return null; if (!SNDN) buildSn
 const exactCountry = q => { if (!NAMEIDX) buildIdx(); return NAMEIDX.get(q) || null; };
 const lookupCountry = q => exactCountry(q) || soundsLike("n", q);
 const lookupCapital = q => { if (!CAPIDX) buildIdx(); return CAPIDX.get(q) || soundsLike("c", q); };
+// Si la respuesta se aceptó por cómo suena (con faltas), muestra un momento cómo se escribe.
+// No cuenta como falta: tildes, mayúsculas, guiones ni los nombres cortos o alternativos («Vaticano»).
+function spellAlert(q, code, isCap){
+  if (isCap ? CAPIDX.has(q) : exactCountry(q)) return;
+  const same = s => snd(clean(s))===snd(q);
+  let name = isCap ? capList(code).find(same) || capName(code) : nm(code), key = "spell";
+  if (!isCap && ![...NAMEIDX].some(([k, c]) => c===code && snd(k)===snd(q) && clean(name).includes(k))) key = "spellName";   // «Olanda» → Su nombre es: Países Bajos
+  document.querySelectorAll(".spellbox").forEach(x => x.remove());
+  const b = el("div","spellbox"); b.setAttribute("role","status");
+  b.append(el("small", null, "✏️ "+t(key)), el("b", null, name));
+  document.body.appendChild(b); setTimeout(() => b.remove(), 1400);
+}
 const sugCache = {};
 function suggestions(source, q){
   const key = source+":"+S.lang;
@@ -902,23 +917,40 @@ function distractors(code, kind){
 }
 
 // ---------- SONIDO ----------
-let actx;
-function beep(freq, dur, type="sine", vol=.15){
+// Todos los sonidos comparten timbre y volumen, y las notas van con el reloj del audio para que siempre suenen igual.
+// Un sonido nuevo corta el anterior, así no se mezclan al responder rápido.
+let actx, voice = null, awake = null;
+// Tras un rato en silencio, el navegador o el parlante se duermen y al despertar se comen la primera nota (se oía solo un «ting»).
+// Durante la partida se mantiene un tono inaudible para que el parlante siga despierto.
+function keepAwake(on){
+  try{
+    if (!on || S.muted || S.vol<=0){ if (awake){ awake.stop(); awake = null; } return; }
+    actx = actx || new (window.AudioContext||window.webkitAudioContext)();
+    if (actx.state==="suspended") actx.resume();
+    if (awake) return;
+    const g = actx.createGain(); g.gain.value = .0002; g.connect(actx.destination);
+    awake = actx.createOscillator(); awake.frequency.value = 30; awake.connect(g); awake.start();
+  }catch(e){}
+}
+function playNotes(notes, vol=.16){   // notes: [frecuencia, inicio, duración] en segundos
   if (S.muted || S.vol<=0) return;
   try{
     actx = actx || new (window.AudioContext||window.webkitAudioContext)();
-    const o=actx.createOscillator(), g=actx.createGain();
-    o.type=type; o.frequency.value=freq; g.gain.value=vol*S.vol/.7;
-    o.connect(g); g.connect(actx.destination);
-    g.gain.exponentialRampToValueAtTime(.0001, actx.currentTime+dur);
-    o.start(); o.stop(actx.currentTime+dur);
+    if (actx.state==="suspended") actx.resume();
+    const t0 = actx.currentTime + .03, out = actx.createGain();
+    out.gain.value = vol*S.vol/.7; out.connect(actx.destination);
+    if (voice) voice.gain.setTargetAtTime(0, actx.currentTime, .008); voice = out;
+    notes.forEach(([f, at, dur]) => {
+      const o = actx.createOscillator(), g = actx.createGain(), a = t0+at;
+      o.type = "triangle"; o.frequency.value = f;
+      g.gain.setValueAtTime(0, a); g.gain.linearRampToValueAtTime(1, a+.008); g.gain.exponentialRampToValueAtTime(.001, a+dur);
+      o.connect(g); g.connect(out); o.start(a); o.stop(a+dur+.02);
+    });
   }catch(e){}
 }
-const sOk = () => { beep(660,.12); setTimeout(()=>beep(990,.18),110); };
-const sBad = () => beep(180,.35,"sawtooth",.1);
-const sTick = () => beep(1200,.05,"square",.04);
-const sPop = () => beep(880,.08,"triangle",.1);
-const sFanfare = () => [523,659,784,1047].forEach((f,i) => setTimeout(() => beep(f,.16,"triangle",.12), i*110));
+const sOk = () => playNotes([[660,0,.13],[990,.11,.2]]);      // acierto o país aceptado: sube
+const sBad = () => playNotes([[330,0,.13],[247,.11,.2]]);     // error: baja
+const sFanfare = () => playNotes([523,659,784,1047].map((f,i) => [f, i*.11, .18]));
 
 // ---------- CONFIGURACIÓN DEL MENÚ ----------
 const cfg = {modo:"opts", sobre:"flags", tipo:"name", formato:"normal", dif:"normal", set:"all", n:"20", reg:"world"};
@@ -1091,6 +1123,7 @@ let menuStep = "home";
 function leaveLearn(){ setLearn(false); showMenu("home"); }
 function showMenu(step){ menuStep = step; show("start"); refreshMenu(); window.scrollTo(0,0); }
 function show(screen){
+  keepAwake(screen==="game");
   const setup = screen==="start" && menuStep==="setup", learnHome = screen==="start" && !setup && LEARN;
   $("learnHead").classList.toggle("hidden", !learnHome); document.querySelector(".homeRow").classList.toggle("hidden", learnHome);
   $("home").classList.toggle("hidden", setup); $("setup").classList.toggle("hidden", !setup);
@@ -1378,7 +1411,7 @@ function tipFor(c){
   if (screenIs("stats")){ const a = (STATS[c]||{})[statsCat]; return nm(c) + (a && (a[0]+a[1]) ? `  ·  ✓ ${a[0]} / ✗ ${a[1]}` : ""); }
   if (!inGame()) return null;
   if (G.modo==="globle"){ const g = GL && GL.guesses.find(x => x.code===c || (x.code==="gb" && GBP.includes(c))); return g ? nmShown(g.code)+" · "+g.km.toLocaleString(S.lang)+" km" : (answered ? nm(c) : null); }
-  if (G.modo==="nameall") return (NA && (NA.over || NA.found.has(c) || (GBP.includes(c) && NA.found.has("gb")))) ? nm(c) : null;
+  if (G.modo==="nameall") return (NA && (NA.over || NA.found.has(c))) ? nm(c) : null;
   return answered ? nm(c) : null;
 }
 const nmShown = c => nm(c);
@@ -1446,9 +1479,10 @@ function validFor(c){
   if (sobreOf()==="caps") return hasCap(c);
   if (m==="sil") return c!=="aq" && (c==="gb" || (MAPA.paths[c] && !MAPA.marks[c]));
   if (m==="globle") return c!=="aq" && !GBP.includes(c);
+  if (m==="nameall") return c!=="gb";   // se piden sus 4 países por separado
   return true;
 }
-const basePool = () => ALL.filter(k => (cfg.set==="all" || (cfg.set==="terr" ? TERR[k] : !TERR[k])) && inReg(k, cfg.reg) && validFor(k));
+const basePool = () => ALL.filter(k => (cfg.set==="all" || (cfg.set==="terr" ? TERR[k] : !TERR[k] || (cfg.modo==="nameall" && GBP.includes(k)))) && inReg(k, cfg.reg) && validFor(k));
 
 function start(review, tutorialDeck){
   clearInterval(timer); clearTimeout(autoNext);
@@ -1483,7 +1517,7 @@ function start(review, tutorialDeck){
 function setClock(secs, onEnd){ clearInterval(timer); TIME = secs; tLeft = secs; timerEnd = onEnd; $("timerBox").classList.toggle("hidden", !secs); runTimer(); }
 function runTimer(){
   clearInterval(timer); if (!TIME) return;
-  const startLeft = tLeft, t0 = Date.now(); let lastSec = Math.ceil(tLeft);
+  const startLeft = tLeft, t0 = Date.now();
   const tick = () => {
     tLeft = Math.max(0, startLeft - (Date.now()-t0)/1000);
     const p = tLeft/TIME*100, bar = $("bar");
@@ -1492,7 +1526,6 @@ function runTimer(){
     const s = Math.ceil(tLeft);
     $("secs").textContent = TIME>=120 ? Math.floor(s/60)+":"+String(s%60).padStart(2,"0") : s+" s";
     $("secs").classList.toggle("low", s<=5);
-    if (s<lastSec && s<=5 && s>0) sTick(); lastSec = s;
     if (tLeft<=0){ clearInterval(timer); timerEnd && timerEnd(); }
   };
   tick(); timer = setInterval(tick, 100);
@@ -1500,6 +1533,7 @@ function runTimer(){
 const perQTime = () => (G.formato==="normal" || G.formato==="sudden") ? (+(G.modo==="map" || G.modo==="write" ? S.mapTime : S.time) || 0) : 0;
 
 function ask(){
+  keepAwake(true);
   answered = false; fbFn = null; hideTip(); clearTimeout(autoNext);
   const code = deck[idx];
   const tl = tipos().map(x => x[0]).filter(v => v!=="mix");
@@ -1572,6 +1606,7 @@ function askWrite(w){
     let choice;
     if (src==="capital"){ const cs = lookupCapital(key); if (!cs) return false; choice = cs.includes(code) ? code : cs[0]; }
     else { choice = lookupCountry(key); if (!choice) return false; }
+    spellAlert(key, choice, src==="capital");
     answer(choice);
   }});
   const row = el("div","askrow"); row.appendChild(a.box); w.appendChild(row);
@@ -1724,7 +1759,7 @@ function globleStart(){
   const w = $("qwrap"); w.innerHTML = ""; $("qwrap2").innerHTML = "";
   $("fb").textContent = ""; $("fb").className = "feedback"; $("next").classList.add("hidden");
   const mq = el("div","mq"); mq.appendChild(el("span","q")); w.appendChild(mq);
-  const a = makeAsk({source:"country", suggest:false, onPick: key => { const c = lookupCountry(key); if (!c || c==="aq") return false; return globleGuess(c); }});
+  const a = makeAsk({source:"country", suggest:false, onPick: key => { const c = lookupCountry(key); if (!c || c==="aq" || !globleGuess(c)) return false; spellAlert(key, c); }});
   const row = el("div","askrow"); row.appendChild(a.box);
   const gu = el("button","btn sec smallbtn", t("giveUp")); gu.id = "giveUp"; gu.onclick = () => globleEnd(false);
   row.appendChild(gu); w.appendChild(row);
@@ -1741,7 +1776,7 @@ function globleGuess(c){
   GL.guesses.push({code:c, km});
   $("qn").textContent = GL.guesses.length;
   elsOf(c).forEach(e => e.style.fill = win ? "" : heat(km));
-  if (!win){ sPop(); focusCode(c); }
+  if (!win){ sOk(); focusCode(c); }
   renderGuesses();
   tutHook("guess");
   if (win) globleEnd(true);
@@ -1771,7 +1806,7 @@ function globleEnd(win){
   elsOf(GL.secret).forEach(e => { e.style.fill = ""; e.classList.add("ok"); });
   focusCode(GL.secret, true);
   const n = GL.guesses.length;
-  if (win){ score = Math.max(100, 1100 - 100*n); ok = 1; sOk(); } else { misses = [{code:GL.secret, choice:null}]; sBad(); }
+  if (win){ score = Math.max(100, 1100 - 100*n); ok = 1; sFanfare(); } else { misses = [{code:GL.secret, choice:null}]; sBad(); }
   recStat("m", GL.secret, win);
   $("score").textContent = score;
   fbFn = () => (win ? tf("globleWin",{n}) : t("globleLose")) + nm(GL.secret);
@@ -1799,11 +1834,15 @@ function nameAllStart(){
   $("fb").textContent = ""; $("fb").className = "feedback"; $("next").classList.add("hidden");
   const mq = el("div","mq"); mq.appendChild(el("span","q")); w.appendChild(mq);
   const accept = q => {
-    const c = lookupCountry(q); if (!c || NA.over || !NA.pool.has(c) || NA.found.has(c)) return false;
+    const c = lookupCountry(q);
+    if (c==="gb" && !NA.over && GBP.some(x => NA.pool.has(x) && !NA.found.has(x))){ $("fb").textContent = t("ukParts"); return false; }
+    if (!c || NA.over || !NA.pool.has(c) || NA.found.has(c)) return false;
+    $("fb").textContent = "";
+    spellAlert(q, c);
     NA.found.add(c); score += 100; ok++;
     elsOf(c).forEach(e => e.classList.add("found"));
     $("qn").textContent = NA.found.size; $("score").textContent = score;
-    recStat("m", c, true); sPop();
+    recStat("m", c, true); sOk();
     if (NA.found.size===NA.pool.size) setTimeout(() => nameAllEnd(true), 300);
     return true;
   };
@@ -1992,7 +2031,7 @@ const TUTX = {
   write:["Escribir","Escribe el nombre del lugar de esta bandera y presiona Enter. Las tildes no importan y se aceptan faltas como «Fransia» o «Suisa». No hay sugerencias: si algo no se reconoce, el campo tiembla y puedes corregirlo."],
   globle:["Frío o caliente","Hay un país secreto. Escribe dos países cualesquiera (por ejemplo España e Italia): se pintan más rojos mientras más cerca estén del secreto. 0 km significa que limita con él."],
   more:["Nombrar todos y capitales","En Nombrar todos escribes todos los lugares que recuerdes de una región antes de que se acabe el tiempo, y se pintan en el mapa al acertar. Con «Pregunta sobre: Capitales» juegas a las capitales en Alternativas y Escribir."],
-  formats:["Formatos y alternativas","Normal: 5 vidas. Contrarreloj: 60 segundos para acertar todas las que puedas. Muerte súbita: un error y se acaba. Estudio: sin vidas ni reloj, para aprender tranquilo. Las alternativas pueden ser al azar, parecidas o muy parecidas (6 opciones)."],
+  formats:["Formatos y alternativas","Normal: 5 vidas. Contrarreloj: 60 segundos para acertar todas las que puedas. Muerte súbita: un error y se acaba. Para practicar sin vidas ni reloj, usa Aprender en el inicio. Las alternativas pueden ser al azar, parecidas o muy parecidas (6 opciones)."],
   review:["Repasa y mira tu progreso","El juego recuerda en qué fallas. «Repasar mis errores» arma una partida con esas banderas, y en Estadísticas ves un mapa de lo que dominas y tus logros 🏆."],
   end:["🎓 ¡Listo! Ya sabes jugar","Atajos: 1–6 eligen opción · Enter o espacio pasa a la siguiente · Esc o P pausa · flechas, + / − y 0 mueven el mapa. ¡Suerte!"],
   good:"✓ ¡Muy bien!", bad:"Casi: la respuesta correcta quedó marcada en verde. Toca Siguiente para seguir."},
@@ -2009,7 +2048,7 @@ const TUTX = {
   write:["Type","Type the name of the place with this flag and press Enter. Accents don't matter and small misspellings are accepted. There are no suggestions: if an answer isn't recognized, the box shakes and you can fix it."],
   globle:["Hot or cold","There's a secret country. Type any two countries (for example Spain and Italy): the closer they are to the secret, the redder they turn. 0 km means it borders the secret."],
   more:["Name them all and capitals","In Name them all you type every place you remember in a region before time runs out, and each one lights up on the map. With “Ask about: Capitals” you play capitals in Multiple choice and Type."],
-  formats:["Formats and answer options","Normal: 5 lives. Time attack: 60 seconds to get as many as you can. Sudden death: one mistake and it's over. Study: no lives or timer, to learn calmly. Answer options can be random, similar or very similar (6 options)."],
+  formats:["Formats and answer options","Normal: 5 lives. Time attack: 60 seconds to get as many as you can. Sudden death: one mistake and it's over. To practice with no lives or timer, use Learn on the home screen. Answer options can be random, similar or very similar (6 options)."],
   review:["Review and track your progress","The game remembers what you get wrong. “Review my mistakes” builds a game from those flags, and Stats shows a map of what you've mastered and your achievements 🏆."],
   end:["🎓 Done! Now you know how to play","Shortcuts: 1–6 pick an option · Enter or space goes to the next one · Esc or P pauses · arrows, + / − and 0 move the map. Good luck!"],
   good:"✓ Well done!", bad:"Almost: the right answer is marked in green. Tap Next to continue."},
@@ -2026,7 +2065,7 @@ const TUTX = {
   write:["Escrever","Escreva o nome do lugar desta bandeira e aperte Enter. Acentos não importam e pequenos erros de ortografia são aceitos. Não há sugestões: se algo não for reconhecido, o campo treme e você pode corrigir."],
   globle:["Quente ou frio","Há um país secreto. Escreva dois países quaisquer (por exemplo Espanha e Itália): quanto mais perto do segredo, mais vermelhos ficam. 0 km significa que faz fronteira com ele."],
   more:["Nomear todos e capitais","Em Nomear todos você escreve todos os lugares que lembrar de uma região antes que o tempo acabe, e eles se pintam no mapa. Com “Pergunta sobre: Capitais” você joga com capitais em Alternativas e Escrever."],
-  formats:["Formatos e alternativas","Normal: 5 vidas. Contra o relógio: 60 segundos para acertar o máximo possível. Morte súbita: um erro e acabou. Estudo: sem vidas nem relógio, para aprender com calma. As alternativas podem ser aleatórias, parecidas ou muito parecidas (6 opções)."],
+  formats:["Formatos e alternativas","Normal: 5 vidas. Contra o relógio: 60 segundos para acertar o máximo possível. Morte súbita: um erro e acabou. Para praticar sem vidas nem relógio, use Aprender na tela inicial. As alternativas podem ser aleatórias, parecidas ou muito parecidas (6 opções)."],
   review:["Revise e veja seu progresso","O jogo lembra onde você erra. “Revisar meus erros” monta uma partida com essas bandeiras, e em Estatísticas você vê um mapa do que domina e suas conquistas 🏆."],
   end:["🎓 Pronto! Agora você sabe jogar","Atalhos: 1–6 escolhem a opção · Enter ou espaço passa para a próxima · Esc ou P pausa · setas, + / − e 0 movem o mapa. Boa sorte!"],
   good:"✓ Muito bem!", bad:"Quase: a resposta certa ficou marcada em verde. Toque em Próximo para continuar."}
