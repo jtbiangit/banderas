@@ -80,6 +80,19 @@
   .lcount{color:var(--mut);font-size:.85rem;text-align:right;margin-bottom:6px}
   .lrow{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:10px 8px;border:0;border-bottom:1px solid var(--card2);background:none;color:var(--txt);font-size:1rem;text-align:left;cursor:pointer;border-radius:8px}
   .lrow:hover{background:var(--card2)}
+  .lline{display:flex;align-items:center;gap:6px}
+  .lline .lrow{flex:1;min-width:0;width:auto}
+  .lpin{flex:none;width:44px;height:44px;border:0;border-radius:10px;background:var(--card2);font-size:1.2rem;cursor:pointer}
+  .lpin:hover{outline:2px solid var(--acc2)}
+  /* Mapa con buscador: ficha del país elegido */
+  #atlasInfo{margin-top:12px;min-height:92px}
+  .atcard{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  .atcard img{width:96px;height:auto;max-height:80px;object-fit:contain;cursor:pointer;border-radius:4px}
+  .atname{flex:1;min-width:150px}
+  .atname b{display:block;font-size:1.3rem}
+  .atname small{color:var(--mut)}
+  .atcard .statnums{flex:2;min-width:260px;margin:0}
+  .atcard .statnums b{font-size:1.1rem}
   .lrow small{display:block;color:var(--mut);font-size:.8rem}
   .lrow img{flex:none;width:52px;height:auto;border-radius:3px;box-shadow:0 1px 4px rgba(0,0,0,.3)}
   .zoomov{flex-direction:column;cursor:pointer}
@@ -159,8 +172,17 @@
   body.mapopts #mapBox{height:max(260px,calc(100vh - 520px))}
   #mapSvg .ask{fill:var(--acc)!important}
   #mapSvg .mk.ask{stroke:#fff;stroke-width:2px;fill-opacity:1}
-  #mapSvg .found{fill:var(--ok)!important}
-  #mapSvg .miss{fill:var(--bad)!important}
+  /* Nombrar todos: lista alfabética que se lee hacia abajo, por columnas */
+  .nalist{max-height:max(260px,calc(100vh - 380px));overflow:auto;background:var(--bg);border-radius:12px;padding:12px 14px}
+  .nalist ol{list-style:none;margin:0;padding:0;columns:200px;column-gap:18px}
+  .nalist li{display:flex;gap:8px;align-items:center;break-inside:avoid;min-height:30px;padding:2px 6px;border-radius:6px;line-height:1.2}
+  .nalist i{flex:none;width:2em;text-align:right;font-style:normal;font-size:.8rem;color:var(--mut)}
+  .nalist span{flex:1;min-width:0;min-height:1.3em;border-bottom:1px dashed var(--mut);text-align:left}
+  .nalist .got span,.nalist .lost span{border-bottom-color:transparent;font-weight:600}
+  .nalist .got span{color:var(--ok)}
+  .nalist .lost span{color:var(--bad)}
+  .nalist .flash{animation:naflash 1.1s}
+  @keyframes naflash{0%,50%{background:var(--okbg)}100%{background:transparent}}
   #mapSvg .lvG{fill:#2fbf71!important} #mapSvg .lvY{fill:#f5b941!important} #mapSvg .lvR{fill:#e5484d!important}
   .silbox{display:flex;justify-content:center;margin:0 0 16px}
   .sil{width:100%;max-width:420px;height:230px}
@@ -405,9 +427,20 @@
   <!-- LISTA DE PAÍSES -->
   <div id="list" class="card hidden">
     <div class="list-head"><h2 data-i18n="listTitle"></h2></div>
+    <div class="chips" id="listTab" style="justify-content:center;margin-bottom:12px">
+      <button class="chip on" data-v="list" data-i18n="tabList"></button>
+      <button class="chip" data-v="map" data-i18n="tabMap"></button>
+    </div>
+    <div id="atlas" class="hidden">
+      <div class="askrow" id="atlasAsk"></div>
+      <div id="atlasMapSlot"></div>
+      <div id="atlasInfo"></div>
+    </div>
+    <div id="listPane">
     <input class="search" id="lsearch" type="search" autocomplete="off" data-i18n-ph="search">
     <div class="lcount" id="lcount"></div>
     <div id="litems"></div>
+    </div>
   </div>
 
   <!-- ESTADÍSTICAS Y LOGROS -->
@@ -585,9 +618,9 @@ function saveS(){ store.set("banderas-settings", JSON.stringify(S)); }
 
 // ---------- IDIOMA ----------
 const T = {
- es:{title:"🌍 Banderas del Mundo",sub:"248 banderas: países, territorios y regiones especiales",qtype:"Tipo de pregunta",flag2name:"Bandera → nombre",name2flag:"Nombre → bandera",mix:"Mezcla",flags:"Banderas",all:"Todas",onlyCountries:"Solo países",onlyTerr:"Solo territorios y regiones",count:"Cantidad de preguntas",allN:"Todas",play:"¡Jugar!",settingsBtn:"⚙ Configuración",best:"Mejor puntaje con esta configuración: ",question:"Pregunta",streak:"Racha",points:"Puntos",whereFlag:"¿De dónde es esta bandera?",whichFlag:"¿Cuál es la bandera de…",next:"Siguiente ➜",results:"Ver resultados",correct:"¡Correcto!",streakOf:"racha de",timeUp:"⏰ ¡Se acabó el tiempo! ",wrong:"Incorrecto. ",was:"Era: ",tapHint:"Haz clic en cualquier parte para continuar",correctL:"correctas",wrongL:"incorrectas / tiempo",bestStreak:"mejor racha",review:"Para repasar",again:"Jugar de nuevo",menu:"Menú",accuracy:"% de aciertos",perfect:" · ¡Perfecto! 🏆",excellent:" · ¡Excelente!",good:" · ¡Bien!",keep:" · ¡A seguir practicando!",record:" · ¡Nuevo récord!",youAnswered:"Respondiste: ",noAnswer:"Sin respuesta (tiempo)",paused:"Pausa",resume:"Reanudar",settings:"Configuración",mainMenu:"Ir al menú principal",volume:"Volumen",mute:"Silenciar",language:"Idioma",timePerQ:"Tiempo por pregunta (alternativas)",noLimit:"Sin límite",theme:"Tema",dark:"Oscuro",light:"Claro",fullscreen:"Pantalla completa",resetRecords:"Borrar récords",confirmReset:"¿Borrar todos los récords guardados?",recordsReset:"Récords borrados",close:"Cerrar",back:"Volver",pause:"Pausa",listBtn:"🗺️ Ver lista de países",listTitle:"Países y territorios",search:"Buscar…",shown:"banderas",lives:"Vidas",lost:"💔 ¡Perdiste!",lostSub:"Te equivocaste 5 veces y te quedaste sin vidas.",mode:"Modo de juego",modeOpts:"Alternativas",modeMap:"Mapa",name2map:"Nombre → mapa",flag2map:"Bandera → mapa",region:"Región",rWorld:"🌍 Mundo entero",rAf:"África",rAm:"América",rAs:"Asia",rEu:"Europa",rOc:"Oceanía",mapTime:"Tiempo por país en el mapa",whereIs:"¿Dónde está…",whereFlagMap:"¿Dónde está el lugar de esta bandera?",youClicked:"Marcaste: ",mapHint:"Arrastra con el mouse o usa las flechas para moverte · rueda o +/− para acercar",mapNext:"Enter, Espacio o «Siguiente» para continuar · pasa el mouse por el mapa para ver los nombres",zoomIn:"Acercar (+)",zoomOut:"Alejar (−)",zoomHome:"Ver toda la región (0)"},
- en:{title:"🌍 Flags of the World",sub:"248 flags: countries, territories and special regions",qtype:"Question type",flag2name:"Flag → name",name2flag:"Name → flag",mix:"Mixed",flags:"Flags",all:"All",onlyCountries:"Countries only",onlyTerr:"Territories and regions only",count:"Number of questions",allN:"All",play:"Play!",settingsBtn:"⚙ Settings",best:"Best score with these settings: ",question:"Question",streak:"Streak",points:"Points",whereFlag:"Where is this flag from?",whichFlag:"Which one is the flag of…",next:"Next ➜",results:"See results",correct:"Correct!",streakOf:"streak of",timeUp:"⏰ Time's up! ",wrong:"Wrong. ",was:"It was: ",tapHint:"Click anywhere to continue",correctL:"correct",wrongL:"wrong / timed out",bestStreak:"best streak",review:"To review",again:"Play again",menu:"Menu",accuracy:"% correct",perfect:" · Perfect! 🏆",excellent:" · Excellent!",good:" · Good!",keep:" · Keep practicing!",record:" · New record!",youAnswered:"You answered: ",noAnswer:"No answer (time)",paused:"Paused",resume:"Resume",settings:"Settings",mainMenu:"Go to main menu",volume:"Volume",mute:"Mute",language:"Language",timePerQ:"Time per question (multiple choice)",noLimit:"No limit",theme:"Theme",dark:"Dark",light:"Light",fullscreen:"Fullscreen",resetRecords:"Reset records",confirmReset:"Delete all saved records?",recordsReset:"Records deleted",close:"Close",back:"Back",pause:"Pause",listBtn:"🗺️ Country list",listTitle:"Countries and territories",search:"Search…",shown:"flags",lives:"Lives",lost:"💔 You lost!",lostSub:"You made 5 mistakes and ran out of lives.",mode:"Game mode",modeOpts:"Multiple choice",modeMap:"Map",name2map:"Name → map",flag2map:"Flag → map",region:"Region",rWorld:"🌍 Whole world",rAf:"Africa",rAm:"Americas",rAs:"Asia",rEu:"Europe",rOc:"Oceania",mapTime:"Time per country on the map",whereIs:"Where is…",whereFlagMap:"Where is the place with this flag?",youClicked:"You picked: ",mapHint:"Drag with the mouse or use the arrow keys to move · wheel or +/− to zoom",mapNext:"Enter, Space or “Next” to continue · hover over the map to see names",zoomIn:"Zoom in (+)",zoomOut:"Zoom out (−)",zoomHome:"Show the whole region (0)"},
- pt:{title:"🌍 Bandeiras do Mundo",sub:"248 bandeiras: países, territórios e regiões especiais",qtype:"Tipo de pergunta",flag2name:"Bandeira → nome",name2flag:"Nome → bandeira",mix:"Misto",flags:"Bandeiras",all:"Todas",onlyCountries:"Só países",onlyTerr:"Só territórios e regiões",count:"Número de perguntas",allN:"Todas",play:"Jogar!",settingsBtn:"⚙ Configurações",best:"Melhor pontuação com esta configuração: ",question:"Pergunta",streak:"Sequência",points:"Pontos",whereFlag:"De onde é esta bandeira?",whichFlag:"Qual é a bandeira de…",next:"Próxima ➜",results:"Ver resultados",correct:"Correto!",streakOf:"sequência de",timeUp:"⏰ Acabou o tempo! ",wrong:"Errado. ",was:"Era: ",tapHint:"Clique em qualquer lugar para continuar",correctL:"corretas",wrongL:"erradas / tempo",bestStreak:"melhor sequência",review:"Para revisar",again:"Jogar de novo",menu:"Menu",accuracy:"% de acertos",perfect:" · Perfeito! 🏆",excellent:" · Excelente!",good:" · Bom!",keep:" · Continue praticando!",record:" · Novo recorde!",youAnswered:"Você respondeu: ",noAnswer:"Sem resposta (tempo)",paused:"Pausa",resume:"Continuar",settings:"Configurações",mainMenu:"Ir ao menu principal",volume:"Volume",mute:"Silenciar",language:"Idioma",timePerQ:"Tempo por pergunta (alternativas)",noLimit:"Sem limite",theme:"Tema",dark:"Escuro",light:"Claro",fullscreen:"Tela cheia",resetRecords:"Apagar recordes",confirmReset:"Apagar todos os recordes salvos?",recordsReset:"Recordes apagados",close:"Fechar",back:"Voltar",pause:"Pausar",listBtn:"🗺️ Lista de países",listTitle:"Países e territórios",search:"Buscar…",shown:"bandeiras",lives:"Vidas",lost:"💔 Você perdeu!",lostSub:"Você errou 5 vezes e ficou sem vidas.",mode:"Modo de jogo",modeOpts:"Alternativas",modeMap:"Mapa",name2map:"Nome → mapa",flag2map:"Bandeira → mapa",region:"Região",rWorld:"🌍 Mundo inteiro",rAf:"África",rAm:"América",rAs:"Ásia",rEu:"Europa",rOc:"Oceania",mapTime:"Tempo por país no mapa",whereIs:"Onde fica…",whereFlagMap:"Onde fica o lugar desta bandeira?",youClicked:"Você marcou: ",mapHint:"Arraste com o mouse ou use as setas para se mover · roda ou +/− para aproximar",mapNext:"Enter, Espaço ou “Próxima” para continuar · passe o mouse pelo mapa para ver os nomes",zoomIn:"Aproximar (+)",zoomOut:"Afastar (−)",zoomHome:"Ver a região inteira (0)"}
+ es:{title:"🌍 Banderas del Mundo",sub:"248 banderas: países, territorios y regiones especiales",qtype:"Tipo de pregunta",flag2name:"Bandera → nombre",name2flag:"Nombre → bandera",mix:"Mezcla",flags:"Banderas",all:"Todas",onlyCountries:"Solo países",onlyTerr:"Solo territorios y regiones",count:"Cantidad de preguntas",allN:"Todas",play:"¡Jugar!",settingsBtn:"⚙ Configuración",best:"Mejor puntaje con esta configuración: ",question:"Pregunta",streak:"Racha",points:"Puntos",whereFlag:"¿De dónde es esta bandera?",whichFlag:"¿Cuál es la bandera de…",next:"Siguiente ➜",results:"Ver resultados",correct:"¡Correcto!",streakOf:"racha de",timeUp:"⏰ ¡Se acabó el tiempo! ",wrong:"Incorrecto. ",was:"Era: ",tapHint:"Haz clic en cualquier parte para continuar",correctL:"correctas",wrongL:"incorrectas / tiempo",bestStreak:"mejor racha",review:"Para repasar",again:"Jugar de nuevo",menu:"Menú",accuracy:"% de aciertos",perfect:" · ¡Perfecto! 🏆",excellent:" · ¡Excelente!",good:" · ¡Bien!",keep:" · ¡A seguir practicando!",record:" · ¡Nuevo récord!",youAnswered:"Respondiste: ",noAnswer:"Sin respuesta (tiempo)",paused:"Pausa",resume:"Reanudar",settings:"Configuración",mainMenu:"Ir al menú principal",volume:"Volumen",mute:"Silenciar",language:"Idioma",timePerQ:"Tiempo por pregunta (alternativas)",noLimit:"Sin límite",theme:"Tema",dark:"Oscuro",light:"Claro",fullscreen:"Pantalla completa",resetRecords:"Borrar récords",confirmReset:"¿Borrar todos los récords guardados?",recordsReset:"Récords borrados",close:"Cerrar",back:"Volver",pause:"Pausa",listBtn:"🗺️ Lista y mapa de países",listTitle:"Países y territorios",search:"Buscar…",shown:"banderas",lives:"Vidas",lost:"💔 ¡Perdiste!",lostSub:"Te equivocaste 5 veces y te quedaste sin vidas.",mode:"Modo de juego",modeOpts:"Alternativas",modeMap:"Mapa",name2map:"Nombre → mapa",flag2map:"Bandera → mapa",region:"Región",rWorld:"🌍 Mundo entero",rAf:"África",rAm:"América",rAs:"Asia",rEu:"Europa",rOc:"Oceanía",mapTime:"Tiempo por país en el mapa",whereIs:"¿Dónde está…",whereFlagMap:"¿Dónde está el lugar de esta bandera?",youClicked:"Marcaste: ",mapHint:"Arrastra con el mouse o usa las flechas para moverte · rueda o +/− para acercar",mapNext:"Enter, Espacio o «Siguiente» para continuar · pasa el mouse por el mapa para ver los nombres",zoomIn:"Acercar (+)",zoomOut:"Alejar (−)",zoomHome:"Ver toda la región (0)"},
+ en:{title:"🌍 Flags of the World",sub:"248 flags: countries, territories and special regions",qtype:"Question type",flag2name:"Flag → name",name2flag:"Name → flag",mix:"Mixed",flags:"Flags",all:"All",onlyCountries:"Countries only",onlyTerr:"Territories and regions only",count:"Number of questions",allN:"All",play:"Play!",settingsBtn:"⚙ Settings",best:"Best score with these settings: ",question:"Question",streak:"Streak",points:"Points",whereFlag:"Where is this flag from?",whichFlag:"Which one is the flag of…",next:"Next ➜",results:"See results",correct:"Correct!",streakOf:"streak of",timeUp:"⏰ Time's up! ",wrong:"Wrong. ",was:"It was: ",tapHint:"Click anywhere to continue",correctL:"correct",wrongL:"wrong / timed out",bestStreak:"best streak",review:"To review",again:"Play again",menu:"Menu",accuracy:"% correct",perfect:" · Perfect! 🏆",excellent:" · Excellent!",good:" · Good!",keep:" · Keep practicing!",record:" · New record!",youAnswered:"You answered: ",noAnswer:"No answer (time)",paused:"Paused",resume:"Resume",settings:"Settings",mainMenu:"Go to main menu",volume:"Volume",mute:"Mute",language:"Language",timePerQ:"Time per question (multiple choice)",noLimit:"No limit",theme:"Theme",dark:"Dark",light:"Light",fullscreen:"Fullscreen",resetRecords:"Reset records",confirmReset:"Delete all saved records?",recordsReset:"Records deleted",close:"Close",back:"Back",pause:"Pause",listBtn:"🗺️ Country list and map",listTitle:"Countries and territories",search:"Search…",shown:"flags",lives:"Lives",lost:"💔 You lost!",lostSub:"You made 5 mistakes and ran out of lives.",mode:"Game mode",modeOpts:"Multiple choice",modeMap:"Map",name2map:"Name → map",flag2map:"Flag → map",region:"Region",rWorld:"🌍 Whole world",rAf:"Africa",rAm:"Americas",rAs:"Asia",rEu:"Europe",rOc:"Oceania",mapTime:"Time per country on the map",whereIs:"Where is…",whereFlagMap:"Where is the place with this flag?",youClicked:"You picked: ",mapHint:"Drag with the mouse or use the arrow keys to move · wheel or +/− to zoom",mapNext:"Enter, Space or “Next” to continue · hover over the map to see names",zoomIn:"Zoom in (+)",zoomOut:"Zoom out (−)",zoomHome:"Show the whole region (0)"},
+ pt:{title:"🌍 Bandeiras do Mundo",sub:"248 bandeiras: países, territórios e regiões especiais",qtype:"Tipo de pergunta",flag2name:"Bandeira → nome",name2flag:"Nome → bandeira",mix:"Misto",flags:"Bandeiras",all:"Todas",onlyCountries:"Só países",onlyTerr:"Só territórios e regiões",count:"Número de perguntas",allN:"Todas",play:"Jogar!",settingsBtn:"⚙ Configurações",best:"Melhor pontuação com esta configuração: ",question:"Pergunta",streak:"Sequência",points:"Pontos",whereFlag:"De onde é esta bandeira?",whichFlag:"Qual é a bandeira de…",next:"Próxima ➜",results:"Ver resultados",correct:"Correto!",streakOf:"sequência de",timeUp:"⏰ Acabou o tempo! ",wrong:"Errado. ",was:"Era: ",tapHint:"Clique em qualquer lugar para continuar",correctL:"corretas",wrongL:"erradas / tempo",bestStreak:"melhor sequência",review:"Para revisar",again:"Jogar de novo",menu:"Menu",accuracy:"% de acertos",perfect:" · Perfeito! 🏆",excellent:" · Excelente!",good:" · Bom!",keep:" · Continue praticando!",record:" · Novo recorde!",youAnswered:"Você respondeu: ",noAnswer:"Sem resposta (tempo)",paused:"Pausa",resume:"Continuar",settings:"Configurações",mainMenu:"Ir ao menu principal",volume:"Volume",mute:"Silenciar",language:"Idioma",timePerQ:"Tempo por pergunta (alternativas)",noLimit:"Sem limite",theme:"Tema",dark:"Escuro",light:"Claro",fullscreen:"Tela cheia",resetRecords:"Apagar recordes",confirmReset:"Apagar todos os recordes salvos?",recordsReset:"Recordes apagados",close:"Fechar",back:"Voltar",pause:"Pausar",listBtn:"🗺️ Lista e mapa de países",listTitle:"Países e territórios",search:"Buscar…",shown:"bandeiras",lives:"Vidas",lost:"💔 Você perdeu!",lostSub:"Você errou 5 vezes e ficou sem vidas.",mode:"Modo de jogo",modeOpts:"Alternativas",modeMap:"Mapa",name2map:"Nome → mapa",flag2map:"Bandeira → mapa",region:"Região",rWorld:"🌍 Mundo inteiro",rAf:"África",rAm:"América",rAs:"Ásia",rEu:"Europa",rOc:"Oceania",mapTime:"Tempo por país no mapa",whereIs:"Onde fica…",whereFlagMap:"Onde fica o lugar desta bandeira?",youClicked:"Você marcou: ",mapHint:"Arraste com o mouse ou use as setas para se mover · roda ou +/− para aproximar",mapNext:"Enter, Espaço ou “Próxima” para continuar · passe o mouse pelo mapa para ver os nomes",zoomIn:"Aproximar (+)",zoomOut:"Afastar (−)",zoomHome:"Ver a região inteira (0)"}
 };
 const OWN = {
  en:{"Reino Unido":"United Kingdom","Tratado Antártico":"Antarctic Treaty","EE. UU.":"USA","Países Bajos":"Netherlands","Finlandia":"Finland","Francia":"France","Australia":"Australia","Nueva Zelanda":"New Zealand","territorio en disputa":"disputed territory","Reino Unido / reclamado por Argentina":"United Kingdom / claimed by Argentina","Dinamarca":"Denmark","Corona británica":"British Crown","China":"China"},
@@ -633,11 +666,11 @@ const T2 = {
   whichMarked:"¿Qué lugar está marcado en el mapa?",whichSil:"¿De qué lugar es esta silueta?",capOf:"¿Cuál es la capital de…",countryOfCap:"¿De qué lugar es capital…",
   writeFlag:"Escribe el nombre del lugar de esta bandera",writeCap:"Escribe la capital de…",writeCountry:"Escribe el lugar cuya capital es…",
   typeHere:"Escribe aquí…",found:"Encontrados",giveUp:"Me rindo",missingL:"faltaron",
-  nameAllQ:"Nombra todos los lugares que puedas",nameAllHint:"Se aceptan solos al escribirlos bien (no importan tildes ni mayúsculas) · puedes mover el mapa con el mouse",
+  nameAllQ:"Nombra todos los lugares que puedas",nameAllHint:"Se aceptan solos al escribirlos bien (no importan tildes ni mayúsculas) · la lista va en orden alfabético",naNext:"Enter, Espacio o «Ver resultados» para continuar · en rojo, los que faltaron",
   globleQ:"Adivina el lugar secreto",tapFlag:"Clic para ver u ocultar la bandera",globleHint:"Escribe un país: mientras más rojo, más cerca del secreto · 0 km = limita con él",
   guesses:"Intentos",globleWin:"🎯 ¡Lo encontraste en {n} intentos! Era: ",globleLose:"Te rendiste. Era: ",nameAllEnd:"Nombraste {a} de {b}",
   invHint:"Elige una opción (teclas 1–{n}) · puedes mover el mapa",
-  statsTitle:"📊 Mis estadísticas",sFlags:"Banderas",sMap:"Mapa",sCaps:"Capitales",sAnswered:"respuestas",sPct:"de aciertos",sKnown:"lugares jugados",
+  statsTitle:"📊 Mis estadísticas",tabList:"📋 Lista",tabMap:"🌍 Mapa",seeOnMap:"Ver en el mapa",atSearch:"Busca un país…",atHint:"Busca un país o toca uno en el mapa para ver su nombre y tus estadísticas",atNone:"sin jugar",sFlags:"Banderas",sMap:"Mapa",sCaps:"Capitales",sAnswered:"respuestas",sPct:"de aciertos",sKnown:"lugares jugados",
   worst:"Las que más te cuestan",noStats:"Todavía no hay datos aquí: juega una partida.",
   legend:"Verde: la dominas · Amarillo: a veces · Rojo: te cuesta · Gris: sin jugar",
   achTitle:"🏆 Logros",achUnlocked:"🏆 ¡Logro desbloqueado!",resetStats:"Borrar estadísticas, logros y racha",confirmResetStats:"¿Borrar todas tus estadísticas, logros y racha de días?",
@@ -655,11 +688,11 @@ const T2 = {
   whichMarked:"Which place is highlighted on the map?",whichSil:"Which place has this silhouette?",capOf:"What is the capital of…",countryOfCap:"Which place has the capital…",
   writeFlag:"Type the name of the place with this flag",writeCap:"Type the capital of…",writeCountry:"Type the place whose capital is…",
   typeHere:"Type here…",found:"Found",giveUp:"Give up",missingL:"missing",
-  nameAllQ:"Name as many places as you can",nameAllHint:"Answers are accepted as soon as they're spelled right (accents and case don't matter) · drag the map to move",
+  nameAllQ:"Name as many places as you can",nameAllHint:"Answers are accepted as soon as they're spelled right (accents and case don't matter) · the list is in alphabetical order",naNext:"Enter, Space or “See results” to continue · the ones you missed are in red",
   globleQ:"Guess the secret place",tapFlag:"Click to show or hide the flag",globleHint:"Type a country: the redder, the closer to the secret · 0 km = it borders it",
   guesses:"Guesses",globleWin:"🎯 You found it in {n} guesses! It was: ",globleLose:"You gave up. It was: ",nameAllEnd:"You named {a} of {b}",
   invHint:"Pick an option (keys 1–{n}) · you can move the map",
-  statsTitle:"📊 My stats",sFlags:"Flags",sMap:"Map",sCaps:"Capitals",sAnswered:"answers",sPct:"correct",sKnown:"places played",
+  statsTitle:"📊 My stats",tabList:"📋 List",tabMap:"🌍 Map",seeOnMap:"See on the map",atSearch:"Search for a country…",atHint:"Search for a country or tap one on the map to see its name and your stats",atNone:"not played",sFlags:"Flags",sMap:"Map",sCaps:"Capitals",sAnswered:"answers",sPct:"correct",sKnown:"places played",
   worst:"The ones you struggle with",noStats:"No data here yet: play a game.",
   legend:"Green: mastered · Yellow: sometimes · Red: struggling · Gray: not played",
   achTitle:"🏆 Achievements",achUnlocked:"🏆 Achievement unlocked!",resetStats:"Reset stats, achievements and streak",confirmResetStats:"Delete all your stats, achievements and day streak?",
@@ -677,11 +710,11 @@ const T2 = {
   whichMarked:"Qual lugar está marcado no mapa?",whichSil:"De qual lugar é esta silhueta?",capOf:"Qual é a capital de…",countryOfCap:"De qual lugar é a capital…",
   writeFlag:"Escreva o nome do lugar desta bandeira",writeCap:"Escreva a capital de…",writeCountry:"Escreva o lugar cuja capital é…",
   typeHere:"Escreva aqui…",found:"Encontrados",giveUp:"Desisto",missingL:"faltaram",
-  nameAllQ:"Nomeie todos os lugares que puder",nameAllHint:"As respostas são aceitas assim que escritas corretamente (acentos e maiúsculas não importam) · arraste o mapa para se mover",
+  nameAllQ:"Nomeie todos os lugares que puder",nameAllHint:"As respostas são aceitas assim que escritas corretamente (acentos e maiúsculas não importam) · a lista está em ordem alfabética",naNext:"Enter, Espaço ou “Ver resultados” para continuar · em vermelho, os que faltaram",
   globleQ:"Adivinhe o lugar secreto",tapFlag:"Clique para ver ou ocultar a bandeira",globleHint:"Escreva um país: quanto mais vermelho, mais perto do segredo · 0 km = faz fronteira",
   guesses:"Tentativas",globleWin:"🎯 Você encontrou em {n} tentativas! Era: ",globleLose:"Você desistiu. Era: ",nameAllEnd:"Você nomeou {a} de {b}",
   invHint:"Escolha uma opção (teclas 1–{n}) · você pode mover o mapa",
-  statsTitle:"📊 Minhas estatísticas",sFlags:"Bandeiras",sMap:"Mapa",sCaps:"Capitais",sAnswered:"respostas",sPct:"de acertos",sKnown:"lugares jogados",
+  statsTitle:"📊 Minhas estatísticas",tabList:"📋 Lista",tabMap:"🌍 Mapa",seeOnMap:"Ver no mapa",atSearch:"Busque um país…",atHint:"Busque um país ou toque em um no mapa para ver o nome e suas estatísticas",atNone:"sem jogar",sFlags:"Bandeiras",sMap:"Mapa",sCaps:"Capitais",sAnswered:"respostas",sPct:"de acertos",sKnown:"lugares jogados",
   worst:"As que você mais erra",noStats:"Ainda não há dados aqui: jogue uma partida.",
   legend:"Verde: domina · Amarelo: às vezes · Vermelho: difícil · Cinza: não jogado",
   achTitle:"🏆 Conquistas",achUnlocked:"🏆 Conquista desbloqueada!",resetStats:"Apagar estatísticas, conquistas e sequência",confirmResetStats:"Apagar todas as suas estatísticas, conquistas e sequência de dias?",
@@ -801,7 +834,7 @@ function makeAsk({source="country", suggest=true, onPick, onType}){
   const submit = () => {
     const q = clean(inp.value); if (!q) return;
     const exact = source==="capital" ? lookupCapital(q) : lookupCountry(q);
-    const val = exact ? q : (items[sel] ? items[sel].key : null);
+    const val = sel>0 ? items[sel].key : exact ? q : (items[sel] ? items[sel].key : null);
     if (!val || onPick(val)===false){ shake(inp); return; }
     inp.value = ""; close();
   };
@@ -1116,7 +1149,7 @@ let answered=false, answeredAt=0, cur=null, fbFn=null, paused=false, settingsFro
 let GL = null, NA = null;
 
 const inGame = () => !$("game").classList.contains("hidden");
-const mapShown = () => inGame() && (G.modo==="map" || G.modo==="globle" || G.modo==="nameall");
+const mapShown = () => inGame() && (G.modo==="map" || G.modo==="globle");
 const screenIs = s => !$(s).classList.contains("hidden");
 // El menú tiene dos pantallas: "home" (elegir el modo) y "setup" (armar la partida)
 let menuStep = "home";
@@ -1134,7 +1167,7 @@ function show(screen){
   $("pauseBtn").classList.toggle("hidden", screen!=="game");
   $("helpBtn").classList.toggle("hidden", screen!=="start" || LEARN);
   if (screen!=="start" || setup || learnHome) $("helpTip").classList.add("hidden");
-  document.body.classList.toggle("mapmode", screen==="game" && mapShown());
+  document.body.classList.toggle("mapmode", screen==="game" && (mapShown() || G.modo==="nameall"));
   if (screen!=="game"){ keys.clear(); document.body.classList.remove("mapopts"); }
 }
 
@@ -1166,7 +1199,7 @@ function applyLang(){
   document.querySelectorAll(".askbox input").forEach(e => e.placeholder = t("typeHere"));
   if (inGame()) relabel();
   if (screenIs("end")) renderEnd();
-  if (screenIs("list")) renderList();
+  if (screenIs("list")){ renderList(); if (atlasOn) renderAtlas(); }
   if (screenIs("stats")) renderStats();
   renderLives();
   if (!$("zoomOv").classList.contains("hidden") && zoomCode) $("zoomName").textContent = nm(zoomCode);
@@ -1395,23 +1428,23 @@ function flyTo(T, ms=650){
 }
 function stopFly(){ if (flyRAF){ cancelAnimationFrame(flyRAF); flyRAF = null; } }
 // Lleva la cámara a un país si no se ve bien (o siempre, con force)
-function focusCode(code, force){
+function focusCode(code, force, pad){
   const b = bboxOf(code); if (!b) return;
   const {w,h} = boxSize(), vw = V.s*w, vh = V.s*h;
   let dx = (b[0]+b[2])/2 - V.cx; dx -= Math.round(dx/MW)*MW;
   const inside = Math.abs(dx) + (b[2]-b[0])/2 < vw/2*.92 && Math.abs((b[1]+b[3])/2 - V.cy) + (b[3]-b[1])/2 < vh/2*.92;
   const big = Math.max(b[2]-b[0], b[3]-b[1])/V.s > 14 || MAPA.marks[code];
   if (inside && big && !force) return;
-  const T = fitBox(b, force ? 4 : 3);
+  const T = fitBox(b, pad || (force ? 4 : 3));
   T.s = Math.max(T.s, (force ? 3500 : 2500)/w);   // que se vea al menos ~25-35° de contexto
   flyTo(T, 800);
 }
 // Nombre bajo el mouse: solo cuando no revela la respuesta
 function tipFor(c){
   if (screenIs("stats")){ const a = (STATS[c]||{})[statsCat]; return nm(c) + (a && (a[0]+a[1]) ? `  ·  ✓ ${a[0]} / ✗ ${a[1]}` : ""); }
+  if (atlasShown()) return nm(c);
   if (!inGame()) return null;
   if (G.modo==="globle"){ const g = GL && GL.guesses.find(x => x.code===c || (x.code==="gb" && GBP.includes(c))); return g ? nmShown(g.code)+" · "+g.km.toLocaleString(S.lang)+" km" : (answered ? nm(c) : null); }
-  if (G.modo==="nameall") return (NA && (NA.over || NA.found.has(c))) ? nm(c) : null;
   return answered ? nm(c) : null;
 }
 const nmShown = c => nm(c);
@@ -1437,6 +1470,7 @@ function clearMapMarks(){ document.querySelectorAll("#mapSvg .ok, #mapSvg .bad, 
 // El mapa vive en la pantalla de juego; la de estadísticas lo toma prestado
 function homeMap(){ const mb = $("mapBox"); if (mb.parentNode!==$("game")) $("game").insertBefore(mb, $("qwrap2")); }
 function mapClick(c){
+  if (atlasShown()){ atlasPick(c); return; }
   if (!inGame() || answered || paused || !inReg(c, mapReg)) return;
   if (G.modo!=="map" || !cur || cur.tipo.startsWith("map2")) return;
   answer(c);
@@ -1505,9 +1539,9 @@ function start(review, tutorialDeck){
   $("qt").textContent = G.formato==="crono" ? "∞" : deck.length;
   $("qtWrap").classList.toggle("hidden", G.modo==="globle");
   homeMap();
-  $("mapBox").classList.toggle("hidden", !["map","globle","nameall"].includes(G.modo));
+  $("mapBox").classList.toggle("hidden", !["map","globle"].includes(G.modo));
   show("game");
-  if (["map","globle","nameall"].includes(G.modo)) mapStart(G.tutorial ? "world" : cfg.reg);
+  if (["map","globle"].includes(G.modo)) mapStart(G.tutorial ? "world" : cfg.reg);
   if (G.modo==="globle") return globleStart();
   if (G.modo==="nameall") return nameAllStart();
   if (G.formato==="crono") setClock(60, () => finish());
@@ -1840,9 +1874,8 @@ function nameAllStart(){
     $("fb").textContent = "";
     spellAlert(q, c);
     NA.found.add(c); score += 100; ok++;
-    elsOf(c).forEach(e => e.classList.add("found"));
     $("qn").textContent = NA.found.size; $("score").textContent = score;
-    recStat("m", c, true); sOk();
+    recStat("m", c, true); sOk(); naRender(c);
     if (NA.found.size===NA.pool.size) setTimeout(() => nameAllEnd(true), 300);
     return true;
   };
@@ -1870,6 +1903,22 @@ function nameAllStart(){
   setClock(LEARN ? 0 : (+S.nameTime||0)*60, () => nameAllEnd(false));
   nameAllLabels();
 }
+// Lista alfabética con un puesto por lugar: vacío hasta nombrarlo; al terminar, los que faltaron salen en rojo
+function naRender(flash){
+  let box = document.querySelector("#qwrap2 .nalist");
+  if (!box){ $("qwrap2").innerHTML = ""; box = el("div","nalist"); box.appendChild(el("ol")); $("qwrap2").appendChild(box); }
+  const ol = box.firstChild; ol.innerHTML = "";
+  [...NA.pool].sort((a,b) => nm(a).localeCompare(nm(b), S.lang)).forEach((c, i) => {
+    const got = NA.found.has(c), li = el("li", got ? "got" : NA.over ? "lost" : "");
+    li.append(el("i", null, i+1), el("span", null, got || NA.over ? nm(c) : ""));
+    ol.appendChild(li);
+    if (c===flash){   // la lista se mueve sola hasta el nombre recién puesto, sin mover la página
+      li.classList.add("flash");
+      requestAnimationFrame(() => { const l = li.getBoundingClientRect(), b = box.getBoundingClientRect();
+        if (l.top<b.top || l.bottom>b.bottom) box.scrollTop += l.top - b.top - b.height/2; });
+    }
+  });
+}
 function nameAllEnd(complete){
   if (!NA || NA.over) return;
   NA.flush();   // si quedó un nombre esperando la pausa, cuenta
@@ -1878,19 +1927,20 @@ function nameAllEnd(complete){
   if (NA.input){ NA.input.disabled = true; NA.input.blur(); }
   const gu = $("giveUp"); if (gu) gu.disabled = true;
   const missing = [...NA.pool].filter(c => !NA.found.has(c));
-  missing.forEach(c => { elsOf(c).forEach(e => e.classList.add("miss")); recStat("m", c, false); });
+  missing.forEach(c => recStat("m", c, false)); naRender();
   misses = missing.map(c => ({code:c, choice:null}));
   if (complete){ score += Math.round(tLeft)*2; sFanfare(); } else sBad();
   $("score").textContent = score;
   fbFn = () => tf("nameAllEnd",{a:NA.found.size, b:NA.pool.size});
   $("fb").className = "feedback " + (complete ? "ok" : "bad"); $("fb").textContent = fbFn();
   $("next").textContent = t("results"); $("next").classList.remove("hidden");
-  $("hint").textContent = t("mapNext");
+  $("hint").textContent = t("naNext");
 }
 function nameAllLabels(){
   const q = document.querySelector("#qwrap .q"); if (q) q.textContent = t("nameAllQ");
   if (fbFn) $("fb").textContent = fbFn();
-  if (!answered) $("hint").textContent = t("nameAllHint");
+  naRender();
+  $("hint").textContent = t(answered ? "naNext" : "nameAllHint");
   const gu = $("giveUp"); if (gu) gu.textContent = t("giveUp");
   $("next").textContent = t("results");
 }
@@ -1922,11 +1972,54 @@ function renderList(){
     const sub = [TERR[c] ? owner(c) : "", hasCap(c) ? "🏛️ "+capName(c) : ""].filter(Boolean).join(" · ");
     if (sub) tx.appendChild(el("small", null, sub));
     const img = flagImg(c); img.loading = "lazy";
-    b.append(tx, img); frag.appendChild(b);
+    b.append(tx, img);
+    const line = el("div","lline"), pin = el("button","lpin","📍"); pin.dataset.pin = c; pin.title = t("seeOnMap"); pin.setAttribute("aria-label", t("seeOnMap")+": "+n);
+    line.append(b, pin); frag.appendChild(line);
   });
   box.appendChild(frag);
 }
-function openList(){ $("lsearch").value = ""; show("list"); renderList(); window.scrollTo(0,0); }
+function openList(){ $("lsearch").value = ""; show("list"); renderList(); setAtlas(false); window.scrollTo(0,0); }
+// Mapa con buscador: segunda pestaña de la lista. Toma prestado el mapa, igual que las estadísticas.
+let atlasOn = false, atlasCode = null, atlasAsk = null;
+const atlasShown = () => atlasOn && screenIs("list");
+function setAtlas(on, code){
+  atlasOn = on; atlasCode = null; keys.clear();
+  document.querySelectorAll("#listTab .chip").forEach(b => b.classList.toggle("on", (b.dataset.v==="map")===on));
+  $("atlas").classList.toggle("hidden", !on); $("listPane").classList.toggle("hidden", on);
+  document.body.classList.toggle("mapmode", on);
+  if (!on){ homeMap(); return; }
+  if (!atlasAsk){
+    atlasAsk = makeAsk({onPick: key => { const c = lookupCountry(key); if (!c) return false; atlasPick(c, true); if (TOUCH) atlasAsk.inp.blur(); }});
+    $("atlasAsk").appendChild(atlasAsk.box);
+  }
+  atlasAsk.inp.value = "";
+  $("atlasMapSlot").appendChild($("mapBox")); $("mapBox").classList.remove("hidden"); hideTip();
+  mapStart("world"); renderAtlas();
+  if (code) atlasPick(code, true); else if (!TOUCH) atlasAsk.inp.focus();
+}
+function atlasPick(c, fly){
+  atlasCode = c; clearMapMarks();
+  elsOf(c).forEach(e => e.classList.add("ask"));
+  if (fly){ hideTip(); focusCode(c, true, 1.5); }
+  renderAtlas();
+}
+function renderAtlas(){
+  atlasAsk.inp.placeholder = t("atSearch");
+  const box = $("atlasInfo"), c = atlasCode; box.innerHTML = "";
+  if (!c){ box.appendChild(el("p","sub", t("atHint"))); return; }
+  const card = el("div","atcard"), img = flagImg(c), name = el("div","atname"), st = el("div","statnums");
+  img.onclick = () => openZoom(c);
+  name.appendChild(el("b", null, nm(c)));
+  const sub = [TERR[c] ? owner(c) : "", hasCap(c) ? "🏛️ "+capName(c) : ""].filter(Boolean).join(" · ");
+  if (sub) name.appendChild(el("small", null, sub));
+  [["f","sFlags"],["m","sMap"],["c","sCaps"]].forEach(([k, label]) => {
+    if (k==="c" && !hasCap(c)) return;
+    const a = (STATS[c]||{})[k], n = a ? a[0]+a[1] : 0, d = el("div");
+    d.append(el("b", null, n ? Math.round(a[0]/n*100)+"%" : "—"), el("span", null, t(label)+" · "+(n ? `✓ ${a[0]} ✗ ${a[1]}` : t("atNone")))); st.appendChild(d);
+  });
+  card.append(img, name, st); box.appendChild(card);
+}
+$("listTab").addEventListener("click", e => { const b = e.target.closest(".chip"); if (b && (b.dataset.v==="map")!==atlasOn) setAtlas(b.dataset.v==="map"); });
 function openZoom(code){
   zoomCode = code;
   const img = $("zoomImg"); img.onerror = () => { img.onerror = null; img.src = "https://flagcdn.com/" + code + ".svg"; };
@@ -1954,7 +2047,7 @@ function closeZoom(silent){
 }
 $("listBtn").onclick = openList;
 $("lsearch").oninput = renderList;
-$("litems").addEventListener("click", e => { const r = e.target.closest(".lrow"); if (r) openZoom(r.dataset.code); });
+$("litems").addEventListener("click", e => { const pin = e.target.closest(".lpin"); if (pin){ setAtlas(true, pin.dataset.pin); window.scrollTo(0,0); return; } const r = e.target.closest(".lrow"); if (r) openZoom(r.dataset.code); });
 $("zoomOv").addEventListener("click", e => { if (!e.target.closest("#zoomImg, #zoomName, #cmpBox figure")) closeZoom(); });
 
 // ---------- ESTADÍSTICAS Y LOGROS ----------
@@ -2003,6 +2096,7 @@ document.addEventListener("keydown", e => {
   if (!$("setOv").classList.contains("hidden")){ if (e.key==="Escape") closeSettings(); return; }
   if (paused){ if (e.key==="Escape" || e.key.toLowerCase()==="p") resume(); return; }
   const typing = e.target.tagName==="INPUT" || e.target.tagName==="SELECT";
+  if (atlasShown() && !typing && mapKey(e)) return;
   if (!inGame()){ if (e.key==="Escape" && screenIs("start")){ if (menuStep==="setup") showMenu("home"); else if (LEARN) leaveLearn(); } return; }
   if (e.key==="Escape" || (!typing && e.key.toLowerCase()==="p")){ pause(); return; }
   if (typing || e.target.closest?.(".fblink")) return;
@@ -2030,7 +2124,7 @@ const TUTX = {
   sil:["Silueta","¿De qué lugar es esta forma? Elige la opción correcta."],
   write:["Escribir","Escribe el nombre del lugar de esta bandera y presiona Enter. Las tildes no importan y se aceptan faltas como «Fransia» o «Suisa». No hay sugerencias: si algo no se reconoce, el campo tiembla y puedes corregirlo."],
   globle:["Frío o caliente","Hay un país secreto. Escribe dos países cualesquiera (por ejemplo España e Italia): se pintan más rojos mientras más cerca estén del secreto. 0 km significa que limita con él."],
-  more:["Nombrar todos y capitales","En Nombrar todos escribes todos los lugares que recuerdes de una región antes de que se acabe el tiempo, y se pintan en el mapa al acertar. Con «Pregunta sobre: Capitales» juegas a las capitales en Alternativas y Escribir."],
+  more:["Nombrar todos y capitales","En Nombrar todos escribes todos los lugares que recuerdes de una región antes de que se acabe el tiempo, y aparecen en su puesto de una lista alfabética al acertar. Con «Pregunta sobre: Capitales» juegas a las capitales en Alternativas y Escribir."],
   formats:["Formatos y alternativas","Normal: 5 vidas. Contrarreloj: 60 segundos para acertar todas las que puedas. Muerte súbita: un error y se acaba. Para practicar sin vidas ni reloj, usa Aprender en el inicio. Las alternativas pueden ser al azar, parecidas o muy parecidas (6 opciones)."],
   review:["Repasa y mira tu progreso","El juego recuerda en qué fallas. «Repasar mis errores» arma una partida con esas banderas, y en Estadísticas ves un mapa de lo que dominas y tus logros 🏆."],
   end:["🎓 ¡Listo! Ya sabes jugar","Atajos: 1–6 eligen opción · Enter o espacio pasa a la siguiente · Esc o P pausa · flechas, + / − y 0 mueven el mapa. ¡Suerte!"],
@@ -2047,7 +2141,7 @@ const TUTX = {
   sil:["Silhouette","Which place has this shape? Pick the right option."],
   write:["Type","Type the name of the place with this flag and press Enter. Accents don't matter and small misspellings are accepted. There are no suggestions: if an answer isn't recognized, the box shakes and you can fix it."],
   globle:["Hot or cold","There's a secret country. Type any two countries (for example Spain and Italy): the closer they are to the secret, the redder they turn. 0 km means it borders the secret."],
-  more:["Name them all and capitals","In Name them all you type every place you remember in a region before time runs out, and each one lights up on the map. With “Ask about: Capitals” you play capitals in Multiple choice and Type."],
+  more:["Name them all and capitals","In Name them all you type every place you remember in a region before time runs out, and each one shows up in its place in an alphabetical list. With “Ask about: Capitals” you play capitals in Multiple choice and Type."],
   formats:["Formats and answer options","Normal: 5 lives. Time attack: 60 seconds to get as many as you can. Sudden death: one mistake and it's over. To practice with no lives or timer, use Learn on the home screen. Answer options can be random, similar or very similar (6 options)."],
   review:["Review and track your progress","The game remembers what you get wrong. “Review my mistakes” builds a game from those flags, and Stats shows a map of what you've mastered and your achievements 🏆."],
   end:["🎓 Done! Now you know how to play","Shortcuts: 1–6 pick an option · Enter or space goes to the next one · Esc or P pauses · arrows, + / − and 0 move the map. Good luck!"],
@@ -2064,7 +2158,7 @@ const TUTX = {
   sil:["Silhueta","De qual lugar é esta forma? Escolha a opção certa."],
   write:["Escrever","Escreva o nome do lugar desta bandeira e aperte Enter. Acentos não importam e pequenos erros de ortografia são aceitos. Não há sugestões: se algo não for reconhecido, o campo treme e você pode corrigir."],
   globle:["Quente ou frio","Há um país secreto. Escreva dois países quaisquer (por exemplo Espanha e Itália): quanto mais perto do segredo, mais vermelhos ficam. 0 km significa que faz fronteira com ele."],
-  more:["Nomear todos e capitais","Em Nomear todos você escreve todos os lugares que lembrar de uma região antes que o tempo acabe, e eles se pintam no mapa. Com “Pergunta sobre: Capitais” você joga com capitais em Alternativas e Escrever."],
+  more:["Nomear todos e capitais","Em Nomear todos você escreve todos os lugares que lembrar de uma região antes que o tempo acabe, e eles aparecem no seu lugar em uma lista alfabética. Com “Pergunta sobre: Capitais” você joga com capitais em Alternativas e Escrever."],
   formats:["Formatos e alternativas","Normal: 5 vidas. Contra o relógio: 60 segundos para acertar o máximo possível. Morte súbita: um erro e acabou. Para praticar sem vidas nem relógio, use Aprender na tela inicial. As alternativas podem ser aleatórias, parecidas ou muito parecidas (6 opções)."],
   review:["Revise e veja seu progresso","O jogo lembra onde você erra. “Revisar meus erros” monta uma partida com essas bandeiras, e em Estatísticas você vê um mapa do que domina e suas conquistas 🏆."],
   end:["🎓 Pronto! Agora você sabe jogar","Atalhos: 1–6 escolhem a opção · Enter ou espaço passa para a próxima · Esc ou P pausa · setas, + / − e 0 movem o mapa. Boa sorte!"],
